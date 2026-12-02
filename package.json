@@ -1,0 +1,55 @@
+{
+  "name": "webstpa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "vite dev",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "vite build && node -e \"require('node:fs').copyFileSync('build/index.html','build/404.html')\"",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.17"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
+    "@tanstack/svelte-virtual": "^3",
+    "@xyflow/svelte": "^1",
+    "bits-ui": "^2",
+    "browser-fs-access": "^0.38",
+    "comlink": "^4",
+    "html-to-image": "^1",
+    "idb-keyval": "^6",
+    "pdfmake": "^0.2",
+    "uuidv7": "^1",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/vite-plugin-svelte": "^7",
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^22",
+    "@types/pdfmake": "^0.2",
+    "@unplugin-pwa/core": "^0.0.10",
+    "@vite-pwa/sveltekit": "^2.0.6",
+    "magicast": "^0.5",
+    "svelte": "^5",
+    "svelte-check": "^4",
+    "tailwindcss": "^4",
+    "typescript": "^6",
+    "vite": "^8.0.12",
+    "vitest": "^4.1.12"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "overrides": {
+    "runed": "0.38.0"
+  }
+}

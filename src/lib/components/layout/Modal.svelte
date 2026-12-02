@@ -1,0 +1,22 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { Dialog } from 'bits-ui';
+  import Icon from './Icon.svelte';
+
+  let { title, close, children, wide = false, drawer = false }: {
+    title: string; close: () => void; children: Snippet; wide?: boolean; drawer?: boolean;
+  } = $props();
+</script>
+
+<Dialog.Root bind:open={() => true, (open) => { if (!open) close(); }}>
+  <Dialog.Portal>
+    <Dialog.Overlay class="dialog-backdrop" />
+    <Dialog.Content class={`dialog ${wide ? 'wide' : ''} ${drawer ? 'drawer' : ''}`} interactOutsideBehavior="ignore">
+      <header class="dialog-header">
+        <Dialog.Title level={2}>{title}</Dialog.Title>
+        <Dialog.Close class="icon-button" aria-label="Close dialog"><Icon name="close" /></Dialog.Close>
+      </header>
+      <div class="dialog-content">{@render children()}</div>
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>

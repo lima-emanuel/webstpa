@@ -6,3 +6,25 @@
 - Added `scripts/extract-legacy-examples.py`, four normalized projects in `static/examples/`, and nine original methodology images in `static/help/`.
 - Verified all four fixtures with the strict portable schema and a row-for-row SQLite WASM round-trip. The original snapshot contains two ventilator projects; the gallery uses the Breath analysis and the tag preserves both.
 - Next: finish the web application cutover and run production-bundle browser checks.
+
+## 2026-12-02 — Static web cutover, persistence, and portable files
+
+- Removed the legacy desktop runtime and release workflow after preserving the original tag and verifying the converted fixtures. Kept the GPLv3 license and documented credits and local development in `README.md`.
+- Added the SvelteKit hash-routed PWA, GitHub Pages workflow, subpath configuration, manifest and app icons, offline asset cache, and prompted updates in `package.json`, `vite.config.ts`, `.github/workflows/deploy.yml`, and `static/`.
+- Added SQLite WASM schema/migrations, OPFS workspace persistence, guarded initialization, and cooperative tab handoff in `src/lib/db/`. Added strict portable file validation, deterministic copy remapping, native-handle persistence, drag-and-drop, launch handling, workspace backup/restore, and project CRUD in the domain, workspace, and root routes.
+- Verified SQLite migrations, cascades, backup staging, portable round-trips, file handle reuse, and reload durability. Initial testing exposed duplicate service-worker navigation entries; using the hash router's generated entry eliminated the duplicate.
+
+## 2026-12-02 — Complete analysis workflows and report center
+
+- Added Step 1 trace links, Step 2 control structure and sanity checks, process variable editing, the Step 3 virtualized context matrix, all 14 Step 4 causal patterns, controller constraints, and end-to-end coverage in `src/routes/projects/[id]/` and `src/lib/domain/`.
+- Added STRIDE scope, templates and requirement reuse, business requirements, seven-resource allocation, conflict/reinforcement records, inline comparison, and cross-domain requirement search.
+- Added contextual reference drawers, credits, the example gallery, attachment slots, and three live report views with lazy PDF generation and captured diagrams in `src/lib/reports/` and the Reports route.
+- Reviewed the production dashboard and an exported control-structure capture in Chromium. Checked report downloads and edits while offline, including cross-domain records and all four golden fixtures.
+
+## 2026-12-02 — Release verification
+
+- A clean `npm ci` completed, and the dependency audit reported zero known vulnerabilities.
+- `npm run check` reported zero errors and warnings; all 18 Vitest tests passed. Re-extracting the four examples from the legacy tag produced byte-identical fixtures.
+- Root and `/webstpa` production builds passed. Verified the root deployment in Chromium and the `/webstpa` build in Chromium, Firefox, and WebKit. The release suite passed 22 browser tests; the two skips were the Chromium-only native file handle test on Firefox and WebKit.
+- WebKit's first handoff probe reproduced an acknowledgment arriving before another tab could immediately acquire the released Web Lock. The corrected queue-on-acknowledgment flow passed the full suite on all three engines. WebKit ran in a persistent browser profile; the no-OPFS editing guard was tested separately.
+- No failing checks remain. No more implementation steps are pending. The GitHub Pages workflow is configured, but deployment and pushing the local commits or legacy tag are outside this local coding run.

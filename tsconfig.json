@@ -1,0 +1,25 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "types": [
+      "$app/types",
+      "vite/client",
+      "@unplugin-pwa/core/client",
+      "@unplugin-pwa/core/info",
+      "node"
+    ]
+  },
+  "include": [
+    "src",
+    "tests",
+    "*.ts",
+    "*.js",
+    ".svelte-kit/types/**/*.d.ts"
+  ]
+}
