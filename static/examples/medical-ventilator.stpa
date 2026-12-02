@@ -1,0 +1,2539 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "exportedAt": "2021-07-01T13:44:54.000Z",
+  "tables": {
+    "project_goals": [
+      {
+        "id": "017a6250-b3f0-75d5-9a49-b25f8126b810",
+        "sort_order": 1,
+        "code": "G-1",
+        "description": "Manter a saturação de O2 no sangue acima de 89%.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7e40-9989-6c89af86c210",
+        "sort_order": 2,
+        "code": "G-2",
+        "description": "Manter a respiração dentro dos parâmetros de monitoramento e controle.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "project_assumptions": [
+      {
+        "id": "017a6250-b3f0-7915-86ca-d8aad4c610a4",
+        "sort_order": 1,
+        "code": "A-1",
+        "description": "Equipamento para ventilar pacientes adultos e pediátricos (configuração automática, via software ou perfil previamente cadastrado).",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c02-b6fd-f1160704f57e",
+        "sort_order": 2,
+        "code": "A-2",
+        "description": "Geração de ar comprimido via rede de alta pressão ou cilindros externos.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7005-9cd3-019adf5c5561",
+        "sort_order": 3,
+        "code": "A-3",
+        "description": "Ventilação controlada automaticamente, controlando taxa de respirações, volume de ar aspirado, mistura de O2 e monitoramento de saturação de oxigênio do sangue.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7afa-9acd-b28ff7f1808a",
+        "sort_order": 4,
+        "code": "A-4",
+        "description": "Equipamento com monitor gráfico/numérico/sonoro para monitoração de gráficos e parâmetros.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a6e-a856-76f430035c55",
+        "sort_order": 5,
+        "code": "A-5",
+        "description": "Conexão ethernet ou Wi-Fi para acesso remoto.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-790d-b986-e02e3ccd26dc",
+        "sort_order": 6,
+        "code": "A-6",
+        "description": "Alimentação via rede elétrica de 127/220 VAC - 60Hz.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7345-aa3d-2fa5268a4a3d",
+        "sort_order": 7,
+        "code": "A-7",
+        "description": "Autonomia mínima de bateria de 30 minutos.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7e93-ae02-baef9b34d494",
+        "sort_order": 8,
+        "code": "A-8",
+        "description": "Operador remoto não controla o enfermeiro.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d7f-aded-4417844d4394",
+        "sort_order": 9,
+        "code": "A-9",
+        "description": "Operador remoto é um backup caso os alarmes permaneçam ativos.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ebc-9273-28405616dcf0",
+        "sort_order": 10,
+        "code": "A-10",
+        "description": "Enfermeiros e operadores remotos precisam interpretar os mesmos indicadores e alarmes.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c96-991c-f956199b9be9",
+        "sort_order": 11,
+        "code": "A-11",
+        "description": "Gerenciador de ar fornecido recebe os comandos do Controlador de Respiração e responde provendo ar ao paciente, de acordo com os parâmetros.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "project_attachments": [],
+    "losses": [
+      {
+        "id": "017a6250-b3f0-71cc-b928-5685569500ea",
+        "sort_order": 1,
+        "code": "L-1",
+        "description": "Morte ou sequela permanente do paciente.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a66-8a87-8dd98ad48e1d",
+        "sort_order": 2,
+        "code": "L-2",
+        "description": "Danos no centro hospitalar em função de explosão do oxigênio fornecido pelo respirador.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "hazards": [
+      {
+        "id": "017a6250-b3f0-7313-b8f8-32de0fd15089",
+        "sort_order": 1,
+        "code": "H-1",
+        "description": "Saturação de O2 no sangue abaixo de 89%.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d70-bba1-b8043ac663f0",
+        "sort_order": 2,
+        "code": "H-2",
+        "description": "Respiração fora dos parâmetros aceitáveis de volume de ar, frequência de respirações, pressão insíratória e tempo de inspiração.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ddf-bd94-a9b7f09d5e65",
+        "sort_order": 3,
+        "code": "H-3",
+        "description": "Estado que permite ignição de O2.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "hazard_losses": [
+      {
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089",
+        "loss_id": "017a6250-b3f0-71cc-b928-5685569500ea"
+      },
+      {
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0",
+        "loss_id": "017a6250-b3f0-71cc-b928-5685569500ea"
+      },
+      {
+        "hazard_id": "017a6250-b3f0-7ddf-bd94-a9b7f09d5e65",
+        "loss_id": "017a6250-b3f0-7a66-8a87-8dd98ad48e1d"
+      }
+    ],
+    "safety_constraints": [
+      {
+        "id": "017a6250-b3f0-794c-8b8b-24eabceb1474",
+        "sort_order": 1,
+        "code": "SSC-1",
+        "description": "Respirador deve indicar parâmetros (saturação de O2 no sangue; pressão inspiratória / pressão expiratória; porcentagem de O2 na mistura de ar fornecida; frequência respiratória) e alarmes (bateria de emergência em uso; alarmes sonoros silenciados temporariamente; status da transmissão de parâmetros via Wi-Fi para monitoramento remoto) em seu painel de controle.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c09-90d5-ef9dc706ca7c",
+        "sort_order": 2,
+        "code": "SSC-2",
+        "description": "Dados transmitidos pelo respirador para efeitos de monitoramento remoto precisam ser criptografados.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-779b-95e9-bb047127384c",
+        "sort_order": 3,
+        "code": "SSC-3",
+        "description": "A linha de ar provida pelo respirador não pode ter contato com circuitos eletrônicos, evitando o contato com faíscas ou fontes de calor.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d5a-a483-6aff55f5b808",
+        "sort_order": 4,
+        "code": "SSC-4",
+        "description": "Índice de saturação de oxigênio no sangue do paciente deve ser monitorado, com o objetivo de ser mantida acima de 89%.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7705-9816-dab5816445ed",
+        "sort_order": 5,
+        "code": "SSC-5",
+        "description": "Porcentagem de O2 deve ser ajustada de forma a ser mínima possível, porém, acima de 21% para manter a saturação de O2 no sangue acima de 89%.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a27-bc95-d7c6ee4999c1",
+        "sort_order": 6,
+        "code": "SSC-6",
+        "description": "Porcentagem de O2 deve ser ajustada, no momento correto, de forma a ser mínima possível, porém, acima de 21% para mante ra saturação de O2 no sangue acima de 89%.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-73bf-90b4-4e53f6495b32",
+        "sort_order": 7,
+        "code": "SSC-7",
+        "description": "O ar deve ser fornecido com pressão e volume corretos.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d91-9c89-8783ff4f3d16",
+        "sort_order": 8,
+        "code": "SSC-8",
+        "description": "Ar deve ser fornecido com pressão e volume corretos, na sequência correta (inspiração / expiração / inspiração / expiração), pelo tempo adequado de uma inspiração e no momento correto, durante todo o período em que o comando de fornecer ar estiver ativo.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ccd-8e38-18d924283d10",
+        "sort_order": 9,
+        "code": "SSC-9",
+        "description": "Ar deve ser fornecido com pressão e volume corretos, pelo tempo adequado de uma inspiração e no momento correto, durante todo o período em que o comando de fornecer ar estiver ativo.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-72de-b088-8358b450de8b",
+        "sort_order": 10,
+        "code": "SSC-10",
+        "description": "Ar deve ter pressão diminuída para possibilitar a expiração.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a18-8b49-a176a0d0b658",
+        "sort_order": 11,
+        "code": "SSC-11",
+        "description": "Pressão do ar deve ser diminuída na sequência correta (expiração / inspiração / expiração / inspiração), pelo tempo adequado de uma expiração e no momento correto, durante o período em que o comando de aliviar pressão do ar estiver ativo.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-72a9-b97f-df13f611fb1b",
+        "sort_order": 12,
+        "code": "SSC-12",
+        "description": "Pressão do ar deve ser diminuída pelo tempo adequado de uma expiração e no momento correto, durante o período em que o comando de aliviar pressão do ar estiver ativo.",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "safety_constraint_hazards": [
+      {
+        "constraint_id": "017a6250-b3f0-794c-8b8b-24eabceb1474",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7c09-90d5-ef9dc706ca7c",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-779b-95e9-bb047127384c",
+        "hazard_id": "017a6250-b3f0-7ddf-bd94-a9b7f09d5e65"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7d5a-a483-6aff55f5b808",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7705-9816-dab5816445ed",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7705-9816-dab5816445ed",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-73bf-90b4-4e53f6495b32",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-73bf-90b4-4e53f6495b32",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7d91-9c89-8783ff4f3d16",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7d91-9c89-8783ff4f3d16",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7a27-bc95-d7c6ee4999c1",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7a27-bc95-d7c6ee4999c1",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7a27-bc95-d7c6ee4999c1",
+        "hazard_id": "017a6250-b3f0-7ddf-bd94-a9b7f09d5e65"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7ccd-8e38-18d924283d10",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7ccd-8e38-18d924283d10",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-72de-b088-8358b450de8b",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-72de-b088-8358b450de8b",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7a18-8b49-a176a0d0b658",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-7a18-8b49-a176a0d0b658",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-72a9-b97f-df13f611fb1b",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "constraint_id": "017a6250-b3f0-72a9-b97f-df13f611fb1b",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      }
+    ],
+    "components": [
+      {
+        "id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "parent_id": null,
+        "name": "Operador Local Enfermeiro",
+        "kind": "controller",
+        "is_human": 0,
+        "description": "",
+        "is_external": 1,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":0,\"y\":0}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-73c1-afaa-9740f439b206",
+        "parent_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Operador Local Enfermeiro Algorithm/Logic",
+        "kind": "algorithm",
+        "is_human": 0,
+        "description": "",
+        "is_external": 1,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7357-b96a-ccf14880eb86",
+        "parent_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Operador Local Enfermeiro Process Model",
+        "kind": "process_model",
+        "is_human": 0,
+        "description": "",
+        "is_external": 1,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "parent_id": null,
+        "name": "Display e Alarmes",
+        "kind": "controller",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":245,\"y\":0}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7fb5-b305-5ae09234f8bf",
+        "parent_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Display e Alarmes Algorithm/Logic",
+        "kind": "algorithm",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-785a-bb98-ef66eacd7cee",
+        "parent_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Display e Alarmes Process Model",
+        "kind": "process_model",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "parent_id": null,
+        "name": "Controlador de Respiração",
+        "kind": "controller",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":490,\"y\":0}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "parent_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Controlador de Respiração Algorithm/Logic",
+        "kind": "algorithm",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d23-a894-e554430169bb",
+        "parent_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Controlador de Respiração Process Model",
+        "kind": "process_model",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "parent_id": null,
+        "name": "Gerenciador de Ar Fornecido",
+        "kind": "actuator",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":0,\"y\":160}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "parent_id": null,
+        "name": "Sensores",
+        "kind": "sensor",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":245,\"y\":160}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d0f-af3d-0ad22b3b0074",
+        "parent_id": null,
+        "name": "Operador Remoto",
+        "kind": "external_system",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":490,\"y\":160}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c1d-98d6-cf5c3733d884",
+        "parent_id": null,
+        "name": "Respiração",
+        "kind": "controlled_process",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{\"x\":0,\"y\":320}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-771e-b689-41745d3aee4a",
+        "parent_id": "017a6250-b3f0-7c1d-98d6-cf5c3733d884",
+        "name": "Respiração Input",
+        "kind": "input",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7bb5-9d64-20c8fdf51129",
+        "parent_id": "017a6250-b3f0-7c1d-98d6-cf5c3733d884",
+        "name": "Respiração Output",
+        "kind": "output",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a1c-baee-ea4dc35dacd7",
+        "parent_id": "017a6250-b3f0-7c1d-98d6-cf5c3733d884",
+        "name": "Respiração Environmental_disturbances",
+        "kind": "environmental_disturbance",
+        "is_human": 0,
+        "description": "",
+        "is_external": 0,
+        "dfd_kind": null,
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "component_links": [
+      {
+        "id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "source_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "source_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "target_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7856-b0aa-8cf31fb49aaf",
+        "source_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "target_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7cd6-a410-5e815f1f6fac",
+        "source_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a2c-ba10-493155713300",
+        "source_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7cd1-965c-3dbd0a6ad3c3",
+        "source_id": "017a6250-b3f0-7d0f-af3d-0ad22b3b0074",
+        "target_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-77d0-bfe5-56c840c822b5",
+        "source_id": "017a6250-b3f0-7c1d-98d6-cf5c3733d884",
+        "target_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7fa2-84c4-09379c0ef70d",
+        "source_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "target_id": "017a6250-b3f0-7c1d-98d6-cf5c3733d884",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-70b8-92d5-c7ba70f23280",
+        "source_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_id": "017a6250-b3f0-7d0f-af3d-0ad22b3b0074",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7233-9cef-ddffe63e159e",
+        "source_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "target_id": "017a6250-b3f0-7d0f-af3d-0ad22b3b0074",
+        "dfd_kind": "data_flow",
+        "is_trust_boundary": 0,
+        "label": "",
+        "ui_json": "{}",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "responsibilities": [],
+    "responsibility_constraints": [],
+    "control_actions": [
+      {
+        "id": "017a6250-b3f0-7a0b-8180-44bddf275825",
+        "controller_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Configurar ventilador",
+        "description": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7b9e-9937-8e61b1c3301a",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Aumento da % de O2 na Mistura do Ar",
+        "description": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-76c5-abe8-7c8218e19e30",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Redução da % de O2 na Mistura do Ar",
+        "description": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Fornecer Ar com Pressão e Volumes Definidos",
+        "description": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Alívio da Pressão do Ar Fornecido",
+        "description": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "link_control_actions": [
+      {
+        "link_id": "017a6250-b3f0-7856-b0aa-8cf31fb49aaf",
+        "control_action_id": "017a6250-b3f0-7a0b-8180-44bddf275825"
+      },
+      {
+        "link_id": "017a6250-b3f0-7cd6-a410-5e815f1f6fac",
+        "control_action_id": "017a6250-b3f0-7b9e-9937-8e61b1c3301a"
+      },
+      {
+        "link_id": "017a6250-b3f0-7cd6-a410-5e815f1f6fac",
+        "control_action_id": "017a6250-b3f0-76c5-abe8-7c8218e19e30"
+      },
+      {
+        "link_id": "017a6250-b3f0-7cd6-a410-5e815f1f6fac",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144"
+      },
+      {
+        "link_id": "017a6250-b3f0-7cd6-a410-5e815f1f6fac",
+        "control_action_id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8"
+      }
+    ],
+    "process_variables": [
+      {
+        "id": "017a6250-b3f0-7bc4-b1ce-74338e00c9f0",
+        "component_id": "017a6250-b3f0-771e-b689-41745d3aee4a",
+        "name": "Input",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7f15-8aee-71b8c82392ab",
+        "component_id": "017a6250-b3f0-7bb5-9d64-20c8fdf51129",
+        "name": "Output",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ed7-8d53-9bbac11d8515",
+        "component_id": "017a6250-b3f0-7a1c-baee-ea4dc35dacd7",
+        "name": "Environmental_disturbances",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7784-bef8-188a6a08875e",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Saturação de O2 no Sangue",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "% de O2 no Ar Fornecido",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Pressão Inspiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Pressão Expiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7e1c-9f35-906fb22e5550",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Volume de Ar Fornecido",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7038-9c3d-58edeb20656f",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Saturação de O2 no Sangue",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-77a6-991f-8761e96683df",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "% de O2 na Mistura de Ar Fornecida",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-779b-8ad7-bf6baa460ad1",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Pressão Inspiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-760a-bf60-a051bf5cc983",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Pressão Expiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-70cf-9ad0-72d17714e1a5",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Volume de Ar Fornecido",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7232-81d6-b88c950ce007",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Frequência Respiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c73-8cff-52e7f728124d",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Status de Transmissão de Dados para Monitoramento Remoto",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7f6d-918b-0f293fa75e50",
+        "component_id": "017a6250-b3f0-74f8-8934-1e2e68ca6c85",
+        "name": "Status de Alarmes Sonoros",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7083-9812-e42750cb9773",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Status de Transmissão de Dados para Monitoramento Remoto",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-78ab-8325-0b5199429b4e",
+        "component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "name": "Status dos Alarmes Sonoros",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7dd8-9c74-b0a73dfa9062",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Feedback de Ações para Efetuar",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-78a7-aa94-884b72c6aae1",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Status das Ações Efetuadas",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-74a3-95ad-83247a7b915e",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Saturação de O2 no Sangue",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ef6-b287-a907ef7082e2",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "% de O2 no Ar Fornecido",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7f65-82e9-cceb22988d9f",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Pressão Inspiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-723b-8b00-24efca00f889",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Pressão Expiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7396-88a1-4edf5c67f8ff",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Volume de Ar Fornecido",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-736b-ad4f-ade1b9be8251",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Frequência Respiratória",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d17-acf3-eb628a7a1eff",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Status dos Alarmes Sonoros",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-72e2-9cb3-c4138c607ecb",
+        "component_id": "017a6250-b3f0-7b92-bae9-fcd79f9270ce",
+        "name": "Status de Transmissão de Dados para Monitoramento Remoto",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "variable_values": [
+      {
+        "id": "017a6250-b3f0-7ce3-9e57-a7be5f59890d",
+        "variable_id": "017a6250-b3f0-7bc4-b1ce-74338e00c9f0",
+        "sort_order": 1,
+        "value": "Respiração fora dos parâmetros"
+      },
+      {
+        "id": "017a6250-b3f0-76e8-aa81-13bf6d33dd91",
+        "variable_id": "017a6250-b3f0-7bc4-b1ce-74338e00c9f0",
+        "sort_order": 2,
+        "value": "Baixa saturação de O2 no sangue"
+      },
+      {
+        "id": "017a6250-b3f0-7f61-87e1-d83ebc004b81",
+        "variable_id": "017a6250-b3f0-7f15-8aee-71b8c82392ab",
+        "sort_order": 1,
+        "value": "Respiração dentro dos parâmetros"
+      },
+      {
+        "id": "017a6250-b3f0-7e67-ba77-9abcbd42e4c8",
+        "variable_id": "017a6250-b3f0-7f15-8aee-71b8c82392ab",
+        "sort_order": 2,
+        "value": "Saturação adequada de O2 no sangue"
+      },
+      {
+        "id": "017a6250-b3f0-7726-9b5d-e088d11dd443",
+        "variable_id": "017a6250-b3f0-7784-bef8-188a6a08875e",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7a61-bd93-699f78a791ba",
+        "variable_id": "017a6250-b3f0-7784-bef8-188a6a08875e",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7914-9f29-131f6784f187",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7694-9b72-0ee08e8edc0a",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "sort_order": 2,
+        "value": "Requerida"
+      },
+      {
+        "id": "017a6250-b3f0-719a-8778-7a83b2852207",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7564-898b-80c800e7ce8d",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-715a-95af-649bc28656c9",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-7efd-91a5-905c47cd7195",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7cc1-aa93-937cedc8f2cd",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-785e-8d62-4a8298460bc9",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-7686-88a5-9ac8c4b63acf",
+        "variable_id": "017a6250-b3f0-7e1c-9f35-906fb22e5550",
+        "sort_order": 1,
+        "value": "Baixo"
+      },
+      {
+        "id": "017a6250-b3f0-7996-b9d4-c880013caf35",
+        "variable_id": "017a6250-b3f0-7e1c-9f35-906fb22e5550",
+        "sort_order": 2,
+        "value": "Adequado"
+      },
+      {
+        "id": "017a6250-b3f0-769b-ae83-79dd5f2830a7",
+        "variable_id": "017a6250-b3f0-7e1c-9f35-906fb22e5550",
+        "sort_order": 3,
+        "value": "Alto"
+      },
+      {
+        "id": "017a6250-b3f0-70ef-a21b-1230ae61ba3d",
+        "variable_id": "017a6250-b3f0-7083-9812-e42750cb9773",
+        "sort_order": 1,
+        "value": "Pass"
+      },
+      {
+        "id": "017a6250-b3f0-7b29-96a1-91648506b46d",
+        "variable_id": "017a6250-b3f0-7083-9812-e42750cb9773",
+        "sort_order": 2,
+        "value": "Fail"
+      },
+      {
+        "id": "017a6250-b3f0-7340-99bc-462006b9f08f",
+        "variable_id": "017a6250-b3f0-78ab-8325-0b5199429b4e",
+        "sort_order": 1,
+        "value": "Ativados"
+      },
+      {
+        "id": "017a6250-b3f0-7c7c-a5f5-0c1dc39482ab",
+        "variable_id": "017a6250-b3f0-78ab-8325-0b5199429b4e",
+        "sort_order": 2,
+        "value": "Desativados"
+      },
+      {
+        "id": "017a6250-b3f0-7f95-9334-aedc27576c7f",
+        "variable_id": "017a6250-b3f0-7c73-8cff-52e7f728124d",
+        "sort_order": 1,
+        "value": "Pass"
+      },
+      {
+        "id": "017a6250-b3f0-723b-a1ce-bec9d4df58d3",
+        "variable_id": "017a6250-b3f0-7c73-8cff-52e7f728124d",
+        "sort_order": 2,
+        "value": "Fail"
+      },
+      {
+        "id": "017a6250-b3f0-7044-9b15-3614c93c2394",
+        "variable_id": "017a6250-b3f0-7f6d-918b-0f293fa75e50",
+        "sort_order": 1,
+        "value": "Ativados"
+      },
+      {
+        "id": "017a6250-b3f0-72e1-9fd8-ec24a1829347",
+        "variable_id": "017a6250-b3f0-7f6d-918b-0f293fa75e50",
+        "sort_order": 2,
+        "value": "Desativados"
+      },
+      {
+        "id": "017a6250-b3f0-79bf-b4ac-944a89a9274d",
+        "variable_id": "017a6250-b3f0-74a3-95ad-83247a7b915e",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7799-b8f2-19aed3add440",
+        "variable_id": "017a6250-b3f0-74a3-95ad-83247a7b915e",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-78ec-8ef9-2f013489a658",
+        "variable_id": "017a6250-b3f0-7ef6-b287-a907ef7082e2",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7d3d-b0f4-0898569ce18c",
+        "variable_id": "017a6250-b3f0-7ef6-b287-a907ef7082e2",
+        "sort_order": 2,
+        "value": "Requerida"
+      },
+      {
+        "id": "017a6250-b3f0-71ef-8fa9-e7ca86bf83c4",
+        "variable_id": "017a6250-b3f0-7f65-82e9-cceb22988d9f",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-79b0-9cec-8cd392eb1053",
+        "variable_id": "017a6250-b3f0-7f65-82e9-cceb22988d9f",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-74d1-9b2b-7324cc1f318b",
+        "variable_id": "017a6250-b3f0-7f65-82e9-cceb22988d9f",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-72f6-bbed-a96e370b31f4",
+        "variable_id": "017a6250-b3f0-723b-8b00-24efca00f889",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7132-95e4-5f13e2a6dc48",
+        "variable_id": "017a6250-b3f0-723b-8b00-24efca00f889",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7ac3-be4f-555dc76c9dbb",
+        "variable_id": "017a6250-b3f0-723b-8b00-24efca00f889",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-7f97-bcb8-bf4703657eb9",
+        "variable_id": "017a6250-b3f0-7396-88a1-4edf5c67f8ff",
+        "sort_order": 1,
+        "value": "Baixo"
+      },
+      {
+        "id": "017a6250-b3f0-74d9-971f-a621a7795bc3",
+        "variable_id": "017a6250-b3f0-7396-88a1-4edf5c67f8ff",
+        "sort_order": 2,
+        "value": "Adequado"
+      },
+      {
+        "id": "017a6250-b3f0-7ff1-8bc9-6fe26c65c749",
+        "variable_id": "017a6250-b3f0-7396-88a1-4edf5c67f8ff",
+        "sort_order": 3,
+        "value": "Alto"
+      },
+      {
+        "id": "017a6250-b3f0-7ad0-a99d-a7bb3ceae830",
+        "variable_id": "017a6250-b3f0-736b-ad4f-ade1b9be8251",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7a45-bde9-709999f1edf1",
+        "variable_id": "017a6250-b3f0-736b-ad4f-ade1b9be8251",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7aba-ac45-02c9a4344737",
+        "variable_id": "017a6250-b3f0-736b-ad4f-ade1b9be8251",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-785a-98bf-f9653d7475e7",
+        "variable_id": "017a6250-b3f0-7d17-acf3-eb628a7a1eff",
+        "sort_order": 1,
+        "value": "Ativados"
+      },
+      {
+        "id": "017a6250-b3f0-7d97-826a-6ec7154eaf01",
+        "variable_id": "017a6250-b3f0-7d17-acf3-eb628a7a1eff",
+        "sort_order": 2,
+        "value": "Desativados"
+      },
+      {
+        "id": "017a6250-b3f0-7694-9c08-d74a5a6e816b",
+        "variable_id": "017a6250-b3f0-72e2-9cb3-c4138c607ecb",
+        "sort_order": 1,
+        "value": "Pass"
+      },
+      {
+        "id": "017a6250-b3f0-7bb6-85fc-5e680fbe6dba",
+        "variable_id": "017a6250-b3f0-72e2-9cb3-c4138c607ecb",
+        "sort_order": 2,
+        "value": "Fail"
+      },
+      {
+        "id": "017a6250-b3f0-7735-af76-8420f4059ae5",
+        "variable_id": "017a6250-b3f0-7038-9c3d-58edeb20656f",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-711c-bb7f-85be1cda1e10",
+        "variable_id": "017a6250-b3f0-7038-9c3d-58edeb20656f",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7935-a3a3-e264111e588a",
+        "variable_id": "017a6250-b3f0-77a6-991f-8761e96683df",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7dbf-bb57-ad2419fc30cc",
+        "variable_id": "017a6250-b3f0-77a6-991f-8761e96683df",
+        "sort_order": 2,
+        "value": "Requerida"
+      },
+      {
+        "id": "017a6250-b3f0-797d-9284-f63189000d72",
+        "variable_id": "017a6250-b3f0-779b-8ad7-bf6baa460ad1",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7162-8c56-375f27e801b4",
+        "variable_id": "017a6250-b3f0-779b-8ad7-bf6baa460ad1",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7e59-bf42-3b6ff884f1b6",
+        "variable_id": "017a6250-b3f0-779b-8ad7-bf6baa460ad1",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-7a10-9ede-8857ef2c013f",
+        "variable_id": "017a6250-b3f0-760a-bf60-a051bf5cc983",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-7301-bacb-d3a1bace05af",
+        "variable_id": "017a6250-b3f0-760a-bf60-a051bf5cc983",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7167-9d06-ffb927e58b67",
+        "variable_id": "017a6250-b3f0-760a-bf60-a051bf5cc983",
+        "sort_order": 3,
+        "value": "Alta"
+      },
+      {
+        "id": "017a6250-b3f0-7c90-8813-0a540bda990e",
+        "variable_id": "017a6250-b3f0-70cf-9ad0-72d17714e1a5",
+        "sort_order": 1,
+        "value": "Baixo"
+      },
+      {
+        "id": "017a6250-b3f0-7e61-a388-a7340a4ba835",
+        "variable_id": "017a6250-b3f0-70cf-9ad0-72d17714e1a5",
+        "sort_order": 2,
+        "value": "Adequado"
+      },
+      {
+        "id": "017a6250-b3f0-7085-9b87-b91b878219aa",
+        "variable_id": "017a6250-b3f0-70cf-9ad0-72d17714e1a5",
+        "sort_order": 3,
+        "value": "Alto"
+      },
+      {
+        "id": "017a6250-b3f0-7e8e-bf72-24caa0d6296f",
+        "variable_id": "017a6250-b3f0-7232-81d6-b88c950ce007",
+        "sort_order": 1,
+        "value": "Baixa"
+      },
+      {
+        "id": "017a6250-b3f0-79a2-8d95-e4aabbe95c54",
+        "variable_id": "017a6250-b3f0-7232-81d6-b88c950ce007",
+        "sort_order": 2,
+        "value": "Adequada"
+      },
+      {
+        "id": "017a6250-b3f0-7031-b731-86290ce32e9c",
+        "variable_id": "017a6250-b3f0-7232-81d6-b88c950ce007",
+        "sort_order": 3,
+        "value": "Alta"
+      }
+    ],
+    "link_variables": [
+      {
+        "link_id": "017a6250-b3f0-7a2c-ba10-493155713300",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d"
+      },
+      {
+        "link_id": "017a6250-b3f0-7a2c-ba10-493155713300",
+        "variable_id": "017a6250-b3f0-7784-bef8-188a6a08875e"
+      },
+      {
+        "link_id": "017a6250-b3f0-7a2c-ba10-493155713300",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0"
+      },
+      {
+        "link_id": "017a6250-b3f0-7a2c-ba10-493155713300",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919"
+      },
+      {
+        "link_id": "017a6250-b3f0-7a2c-ba10-493155713300",
+        "variable_id": "017a6250-b3f0-7e1c-9f35-906fb22e5550"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-7038-9c3d-58edeb20656f"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-779b-8ad7-bf6baa460ad1"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-760a-bf60-a051bf5cc983"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-70cf-9ad0-72d17714e1a5"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-7232-81d6-b88c950ce007"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-7c73-8cff-52e7f728124d"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-7f6d-918b-0f293fa75e50"
+      },
+      {
+        "link_id": "017a6250-b3f0-70b8-92d5-c7ba70f23280",
+        "variable_id": "017a6250-b3f0-7083-9812-e42750cb9773"
+      },
+      {
+        "link_id": "017a6250-b3f0-70b8-92d5-c7ba70f23280",
+        "variable_id": "017a6250-b3f0-78ab-8325-0b5199429b4e"
+      },
+      {
+        "link_id": "017a6250-b3f0-7cd1-965c-3dbd0a6ad3c3",
+        "variable_id": "017a6250-b3f0-7dd8-9c74-b0a73dfa9062"
+      },
+      {
+        "link_id": "017a6250-b3f0-7233-9cef-ddffe63e159e",
+        "variable_id": "017a6250-b3f0-78a7-aa94-884b72c6aae1"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-74a3-95ad-83247a7b915e"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-7f65-82e9-cceb22988d9f"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-723b-8b00-24efca00f889"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-7396-88a1-4edf5c67f8ff"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-736b-ad4f-ade1b9be8251"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-7d17-acf3-eb628a7a1eff"
+      },
+      {
+        "link_id": "017a6250-b3f0-793f-8325-d3b427f85f13",
+        "variable_id": "017a6250-b3f0-77a6-991f-8761e96683df"
+      },
+      {
+        "link_id": "017a6250-b3f0-7c27-9f3e-690090c12f5d",
+        "variable_id": "017a6250-b3f0-7ef6-b287-a907ef7082e2"
+      }
+    ],
+    "ucas": [
+      {
+        "id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7b9e-9937-8e61b1c3301a",
+        "sort_order": 1,
+        "code": "UCA_R-1",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "not_provided",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7b9e-9937-8e61b1c3301a",
+        "sort_order": 2,
+        "code": "UCA_R-2",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided_too_late",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7b9e-9937-8e61b1c3301a",
+        "sort_order": 3,
+        "code": "UCA_R-3",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "applied_too_long",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7b03-a6e0-79f3b605562e",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-76c5-abe8-7c8218e19e30",
+        "sort_order": 4,
+        "code": "UCA_R-4",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "not_provided",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-76c5-abe8-7c8218e19e30",
+        "sort_order": 5,
+        "code": "UCA_R-5",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided_too_late",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7504-9db2-d39665b8c2e7",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-76c5-abe8-7c8218e19e30",
+        "sort_order": 6,
+        "code": "UCA_R-6",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "stopped_too_soon",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-771d-8ff4-b58888a98bac",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 7,
+        "code": "UCA_R-7",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "not_provided",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 8,
+        "code": "UCA_R-8",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided_too_early",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-79a6-8200-529796539016",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 9,
+        "code": "UCA_R-9",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided_too_late",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 10,
+        "code": "UCA_R-10",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "applied_too_long",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 11,
+        "code": "UCA_R-11",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "stopped_too_soon",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7f52-a976-b2b82c041e4d",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8",
+        "sort_order": 12,
+        "code": "UCA_R-12",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "not_provided",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8",
+        "sort_order": 13,
+        "code": "UCA_R-13",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided_too_early",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8",
+        "sort_order": 14,
+        "code": "UCA_R-14",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided_too_late",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8",
+        "sort_order": 15,
+        "code": "UCA_R-15",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "applied_too_long",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-7dd2-bceb-55a280bb27d8",
+        "sort_order": 16,
+        "code": "UCA_R-16",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "stopped_too_soon",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 17,
+        "code": "UCA_R-17",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "control_action_id": "017a6250-b3f0-77dd-bbbb-45c4ac344144",
+        "sort_order": 18,
+        "code": "UCA_R-18",
+        "origin": "rule",
+        "is_hazardous": 1,
+        "uca_type": "provided",
+        "description": "",
+        "safety_constraint_override": null,
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "uca_context_conditions": [
+      {
+        "uca_id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "variable_id": "017a6250-b3f0-7784-bef8-188a6a08875e",
+        "value_id": "017a6250-b3f0-7726-9b5d-e088d11dd443"
+      },
+      {
+        "uca_id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "value_id": "017a6250-b3f0-7914-9f29-131f6784f187"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "variable_id": "017a6250-b3f0-7784-bef8-188a6a08875e",
+        "value_id": "017a6250-b3f0-7726-9b5d-e088d11dd443"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "value_id": "017a6250-b3f0-7914-9f29-131f6784f187"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "variable_id": "017a6250-b3f0-7784-bef8-188a6a08875e",
+        "value_id": "017a6250-b3f0-7726-9b5d-e088d11dd443"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "value_id": "017a6250-b3f0-7694-9b72-0ee08e8edc0a"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7b03-a6e0-79f3b605562e",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "value_id": "017a6250-b3f0-7694-9b72-0ee08e8edc0a"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "value_id": "017a6250-b3f0-7694-9b72-0ee08e8edc0a"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7504-9db2-d39665b8c2e7",
+        "variable_id": "017a6250-b3f0-7aa3-b748-9b6fc1313a3d",
+        "value_id": "017a6250-b3f0-7694-9b72-0ee08e8edc0a"
+      },
+      {
+        "uca_id": "017a6250-b3f0-771d-8ff4-b58888a98bac",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "value_id": "017a6250-b3f0-719a-8778-7a83b2852207"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "value_id": "017a6250-b3f0-719a-8778-7a83b2852207"
+      },
+      {
+        "uca_id": "017a6250-b3f0-79a6-8200-529796539016",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "value_id": "017a6250-b3f0-719a-8778-7a83b2852207"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "value_id": "017a6250-b3f0-719a-8778-7a83b2852207"
+      },
+      {
+        "uca_id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "value_id": "017a6250-b3f0-719a-8778-7a83b2852207"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7f52-a976-b2b82c041e4d",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "value_id": "017a6250-b3f0-7efd-91a5-905c47cd7195"
+      },
+      {
+        "uca_id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "value_id": "017a6250-b3f0-7efd-91a5-905c47cd7195"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "value_id": "017a6250-b3f0-7efd-91a5-905c47cd7195"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "value_id": "017a6250-b3f0-7efd-91a5-905c47cd7195"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "value_id": "017a6250-b3f0-7efd-91a5-905c47cd7195"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "variable_id": "017a6250-b3f0-7cca-b61f-87d362ccb0d0",
+        "value_id": "017a6250-b3f0-719a-8778-7a83b2852207"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "variable_id": "017a6250-b3f0-7e1c-9f35-906fb22e5550",
+        "value_id": "017a6250-b3f0-7686-88a5-9ac8c4b63acf"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "variable_id": "017a6250-b3f0-79ca-ae64-c40e23f56919",
+        "value_id": "017a6250-b3f0-785e-8d62-4a8298460bc9"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "variable_id": "017a6250-b3f0-7e1c-9f35-906fb22e5550",
+        "value_id": "017a6250-b3f0-769b-ae83-79dd5f2830a7"
+      }
+    ],
+    "uca_hazards": [
+      {
+        "uca_id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7b03-a6e0-79f3b605562e",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7b03-a6e0-79f3b605562e",
+        "hazard_id": "017a6250-b3f0-7ddf-bd94-a9b7f09d5e65"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7504-9db2-d39665b8c2e7",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7504-9db2-d39665b8c2e7",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-771d-8ff4-b58888a98bac",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-771d-8ff4-b58888a98bac",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-79a6-8200-529796539016",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-79a6-8200-529796539016",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7f52-a976-b2b82c041e4d",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7f52-a976-b2b82c041e4d",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "hazard_id": "017a6250-b3f0-7313-b8f8-32de0fd15089"
+      },
+      {
+        "uca_id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "hazard_id": "017a6250-b3f0-7d70-bba1-b8043ac663f0"
+      }
+    ],
+    "loss_scenario_requirements": [
+      {
+        "id": "017a6250-b3f0-7aec-a6eb-d068a72d97fa",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-1",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha no sensor de monitoramento de % de O2,",
+        "recommendation": "Sensor de monitoramento devem ser redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-735a-bd07-ab2596b31ba9",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-70c9-8940-7188f26aa991",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-2",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha no sensor de monitoramento de Saturação de O2 no sangue.",
+        "recommendation": "Sensor de monitoramento devem ser redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7a11-bf55-1d101405571c",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-3",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar o aumento da % de O2 no ar, em passos de 2%, após 30 segundos quando a saturação ficar abaixo de 89%.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7623-8cb2-91155f17375f",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-4",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7489-ac9f-dbe6da2eacbb",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7d66-852b-8a61aba9c4d4",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-5",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem ser redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d7a-a449-59809b40afa0",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-6",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação de software.",
+        "recommendation": "Software não deve comandar aumento da % de O2 quando Saturação de O2 estiver acima de 89%.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7749-97c1-9a6bda71a741",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7d06-98a1-cde9e4959d55",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-7",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem ser redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-783b-a055-74c18a1508a7",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7b03-a6e0-79f3b605562e",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-8",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento de % de O2 no ar.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7311-b78a-3df21fcf3c31",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7b03-a6e0-79f3b605562e",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-9",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento de Saturação de O2 no Sangue.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7374-9b10-e24e31488bc8",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-10",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar redução da % de O2 no ar em passos de 2%, após 1 minuto quando a Saturação de O2 ficar acima de 91%.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-740b-995f-fc35652695db",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-11",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-72cd-81d3-5cee420c7116",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7a81-a7c9-d4894a925ba1",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-12",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-78f4-a78a-9e5b38cd6b9f",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7504-9db2-d39665b8c2e7",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-13",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7119-bece-9346ab0867da",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7504-9db2-d39665b8c2e7",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-14",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software não deve comandar redução da % de O2 quando a saturação de O2 estiver abaixo de 91%.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-71ee-9308-3bfaf5afdaff",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-15",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ff6-9fad-975f54b5839b",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-16",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7d09-a8a0-863d08b9786c",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7af3-a9a0-fd2e1b3c20d3",
+        "causal_component_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "code": "R-17",
+        "category": "control_path",
+        "priority": "high",
+        "cause": "Falha na bomba de pressurização.",
+        "recommendation": "Inspiração deve ser fornecida por duas bombas de pressurização, dimensionadas para trabalhar com 1/4 da potência máxima para operação contínua.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-77e2-bb9e-df881504ba1b",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7103-9dbd-6bd2c2143409",
+        "causal_component_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "code": "R-18",
+        "category": "control_path",
+        "priority": "high",
+        "cause": "Falha na bomba de pressurização.",
+        "recommendation": "Inspiração deve ser fornecida por duas bombas de pressurização, dimensionadas para trabalhar com 1/4 da potência máxima para operação contínua.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-786b-a292-dd1a97021918",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-19",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar a bomba de pressurização conforme a sequência Inspiração / Expiração.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-735d-830c-067b4bf3df1c",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-79a6-8200-529796539016",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-20",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar a bomba de pressurização conforme a sequência Inspiração / Expiração.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c3d-933b-c8c7c036dcc4",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-21",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-710b-a149-9634b5cb6bb7",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-79a6-8200-529796539016",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-22",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7315-b5ef-68bacb85841d",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-79a6-8200-529796539016",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-23",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7f62-947f-ab69ece40197",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7eb9-b7d9-05a0792ec25a",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-24",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7c99-943a-ff8a06a5d30b",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7f52-a976-b2b82c041e4d",
+        "causal_component_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-70f0-a7c9-4b6d2504d0ad",
+        "code": "R-25",
+        "category": "control_path",
+        "priority": "high",
+        "cause": "Falha na bomba de pressurização.",
+        "recommendation": "Cada bomba de pressurização deve ser equipada com duas válvulas de alívio.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7ead-b99e-de9fbe0da4d8",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7f52-a976-b2b82c041e4d",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-26",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-778c-8568-e914daf0efa7",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-27",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-763a-9239-63464425bd07",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-28",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7bb8-abad-ebfa0dbeb988",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-29",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software",
+        "recommendation": "Software deve comandar a bomba de pressurização conforme a sequência Inspiração / Expiração.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7fc0-9fbb-124169fa3e1e",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-30",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar a bomba de pressurização conforme a sequência Inspiração / Expiração.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-71c6-b2b6-cefd5bc5e662",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-79aa-9cb9-871f84d29348",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-31",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de movo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7306-8892-13b68812f417",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7a30-a9e1-efb2b9d23557",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-32",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de movo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7cad-96b0-be176b41917f",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-33",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar alívio de pressão pelo eríodo adequado de uma expiração.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7b41-811c-ef74578b205d",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-34",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Software deve comandar alívio de pressão pelo eríodo adequado de uma expiração.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7aba-bd98-a3cb7b6c5436",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-35",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7b03-aa50-7ddecbcaaaeb",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-36",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Processador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7e6d-b995-35acc10a22f1",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7896-8b13-26fed0a6725f",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-37",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7cc7-87ad-fcac168748c5",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7169-be09-859ea5730816",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-38",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha nos sensores de monitoramento.",
+        "recommendation": "Sensores de monitoramento devem se redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7139-bb5b-ffa3ee7646a7",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-39",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha na programação do software.",
+        "recommendation": "Providenciar o fornecimento de ar no momento correto.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7223-a1ee-10eaf1736db6",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "causal_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "source_component_id": "017a6250-b3f0-7e1f-a44e-4ce7dde48e6c",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-40",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Falha no software.",
+        "recommendation": "Providenciar o fornecimento de ar no momento correto.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-7abc-938d-7b8fc5987407",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-41",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Controladro operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-79be-a083-2ee001dbf231",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "causal_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "source_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-42",
+        "category": "unsafe_controller_behavior",
+        "priority": "high",
+        "cause": "Controlador operando acima da capacidade.",
+        "recommendation": "Processador deve ser escolhido de modo a operar com margem de capacidade excedente.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-75a0-85f4-3938317735e1",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-7794-b706-d834c2b6a4aa",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-43",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha no sensor.",
+        "recommendation": "Sensores de monitoramento devem ser redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      },
+      {
+        "id": "017a6250-b3f0-76a2-b2ae-abe7f401e939",
+        "controller_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "uca_id": "017a6250-b3f0-76f7-a71c-292fc768a630",
+        "causal_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "source_component_id": "017a6250-b3f0-76ae-b954-733b4c617bea",
+        "target_component_id": "017a6250-b3f0-7062-bf9b-27bca94e5013",
+        "code": "R-44",
+        "category": "inadequate_feedback",
+        "priority": "high",
+        "cause": "Falha dos sensores.",
+        "recommendation": "Sensores de monitoramento devem ser redundantes e dissimilares.",
+        "mechanism": "",
+        "performance_req": "",
+        "project_id": "017a6250-b3f0-75cf-a72b-a50b47801e03"
+      }
+    ],
+    "stride_requirements": [],
+    "stride_requirement_imports": [],
+    "business_requirements": [],
+    "resource_requirement_allocations": [],
+    "consolidated_resource_requirements": [],
+    "requirement_interactions": []
+  },
+  "project": {
+    "id": "017a6250-b3f0-75cf-a72b-a50b47801e03",
+    "name": "Medical Ventilator",
+    "description": "Analysis providade by Ronaldo Carlos Rogeri",
+    "created_at": "2021-07-01T13:44:54.000Z",
+    "updated_at": "2021-07-01T13:44:54.000Z"
+  }
+}
