@@ -10,7 +10,7 @@
 ## Routing and offline build
 
 - SvelteKit and PWA configuration live in `vite.config.ts`, not `svelte.config.js`. Use `resolve()` for routes and `asset()` for static files from `$app/paths`; the app uses hash routing and `vite dev` ignores `BASE_PATH`.
-- Keep the generated hash entry as the sole Workbox navigation fallback; `npm run build` copies it to `build/404.html` after Vite runs. The 8 MiB precache limit accommodates the original help images; PDF code and fonts are precached but loaded on demand.
+- Keep the generated hash entry as the sole Workbox navigation fallback; `npm run build` copies it to `build/404.html` after Vite runs. The 4.25 MiB per-file precache limit accommodates the full-resolution, losslessly optimized help images; PDF code and fonts are precached but loaded on demand.
 
 ## Project data
 

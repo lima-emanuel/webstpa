@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
       }, {
         registerType: 'prompt',
         injectRegister: false,
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 4.25 * 1024 * 1024,
         manifest: {
           id: './',
           start_url: './',
