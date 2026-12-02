@@ -1,30 +1,35 @@
 # WebSTPA
 
-WebSTPA is a local-first web application for **Systems-Theoretic Process Analysis (STPA)**, **STRIDE** threat modeling, and comparing safety, security, and business requirements across seven shared resources. It runs on static hosting with no account or application server. Project data stays in the browser's Origin Private File System (OPFS).
+WebSTPA is a local-first web app for **System-Theoretic Process Analysis (STPA)**, **STRIDE** threat modeling, and comparing safety, security, and business requirements across seven shared resources. It needs no account or application server. Projects are stored in the browser's Origin Private File System (OPFS).
 
 ## Use the workspace
 
-- **Create or open a project:** Start on Projects, open or drop a portable `.stpa` file, or load one of the four bundled legacy examples.
+- **Create or open a project:** From Projects, create a project, open or drop a `.stpa` file, or load one of the four bundled examples.
 - **Analyze:** Work through the four STPA steps, inspect traceability, map STRIDE data flows, and record business requirements and resource trade-offs.
-- **Keep a portable copy:** Edits are saved on this device automatically. Use **Save**, **Save As**, or **Ctrl/Cmd+S** to write a portable file. Chromium can remember a linked file and overwrite it in place; other browsers use a download. A `.stpa` file contains one project, including its diagram layout and attachments.
-- **Back up the workspace:** **Workspace backup** downloads a SQLite file containing every project. Restoring it replaces all local projects. Keep backups if you clear browser data or change browser profiles.
-- **Work offline:** Wait for the **Offline ready** status after loading the app online. A browser that supports PWA installation can also install WebSTPA. An active workspace can be transferred to a second tab through **Take Over**.
+- **Keep a portable copy:** Edits are saved to the browser automatically. Use **Save**, **Save As**, or **Ctrl/Cmd+S** to write a `.stpa` file containing one project, including its diagram layout and attachments. Chromium can remember a linked file and save to it in place; Firefox and Safari download a copy.
+- **Back up the workspace:** **Workspace backup** downloads a SQLite file containing every project. Restoring it replaces all projects in the current workspace. Export a backup before clearing site data or moving to another browser profile or deployment.
+- **Work offline:** After opening WebSTPA online, wait for **Offline ready** before disconnecting. You can install WebSTPA if your browser supports PWA installation. Only one tab can edit the workspace at a time; use **Take Over** to switch tabs.
 - **Report:** Preview, print, or download the STPA, STRIDE, or Performance & Conflict report without a network connection.
 
 Use a current Chromium, Firefox, or Safari browser in a secure context (HTTPS or localhost). If persistent workspace storage is blocked, WebSTPA disables editing instead of storing work temporarily.
 
 ## Develop and test
 
-Node.js 22.17 or later is required.
+Use Node.js 22.17 or later. Install dependencies and open the URL printed by Vite:
 
 ```sh
 npm ci
 npm run dev
+```
+
+Run the type checks and unit tests:
+
+```sh
 npm run check
 npm run test:unit
 ```
 
-Build and test the same static subpath used by GitHub Pages:
+To test offline behavior and routing at the GitHub Pages subpath, build the production bundle and run Playwright against it:
 
 ```sh
 BASE_PATH=/webstpa npm run build
@@ -32,9 +37,21 @@ npx playwright install --with-deps chromium firefox webkit
 BASE_PATH=/webstpa npm run test:e2e
 ```
 
-Without `BASE_PATH`, the build and preview serve from the root. The GitHub Actions workflow tests the static bundle and publishes it to GitHub Pages on pushes to `main`; the repository's Pages source must be set to GitHub Actions.
+CI runs all three browsers on Ubuntu. Playwright serves `build/`; rebuild after changing the app. For a root deployment, omit `BASE_PATH` from both commands. To preview the subpath build manually, run `BASE_PATH=/webstpa npm run preview`.
 
-The SQLite schema is in `src/lib/db/migrations/`. The desktop snapshot is preserved under the `v3.0.1-legacy-desktop` tag. To regenerate the bundled examples from a separate checkout of that tag, run `python3 scripts/extract-legacy-examples.py /path/to/legacy/checkout`. The ventilator example uses the legacy **Ventilator – Breath** analysis; the tag preserves the separate energy model.
+## Deploy
+
+The [GitHub Pages workflow](.github/workflows/deploy.yml) checks and tests the app, then publishes `build/` on pushes to `main` or when run manually. It sets `BASE_PATH` to `/<repository-name>`. Set the repository's Pages source to **GitHub Actions**.
+
+## Regenerate the bundled examples
+
+From the current checkout, run the extractor with Python 3 and pass a separate checkout of the `v3.0.1-legacy-desktop` tag:
+
+```sh
+python3 scripts/extract-legacy-examples.py /path/to/legacy/checkout
+```
+
+The script rewrites the four `.stpa` files in `static/examples/`. The Medical Ventilator example uses the legacy **Ventilator – Breath** analysis; the tag also preserves the separate energy model. Run `npm run test:unit` to verify that the examples validate and round-trip through SQLite.
 
 ## Credits and license
 
