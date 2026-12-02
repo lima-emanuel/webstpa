@@ -120,7 +120,11 @@
     workspace.run(() => workspace.edit(({ tables }) => {
       for (const node of nodes) {
         const row = tables.components.find((item) => item.id === node.id);
-        if (row) row.ui_json = JSON.stringify({ ...node.position, width: node.width, height: node.height });
+        if (row) row.ui_json = JSON.stringify({
+          ...node.position,
+          width: node.width && node.width > 0 ? node.width : undefined,
+          height: node.height && node.height > 0 ? node.height : undefined
+        });
       }
     }));
   }
@@ -152,10 +156,12 @@
       initial: row ? { controller: row.controller_id, description: row.description,
         constraints: data.responsibility_constraints.filter((item) => item.responsibility_id === row.id).map((item) => item.constraint_id) } : undefined,
       save: (fields) => workspace.edit(({ tables, project }) => {
+        const description = value(fields, 'description');
+        if (!description) throw new Error('Enter a responsibility.');
         const id = row?.id ?? uuidv7();
         const number = row?.sort_order ?? nextNumber(tables.responsibilities, 'R');
         upsert(tables, 'responsibilities', { id, project_id: project.id, controller_id: value(fields, 'controller'),
-          sort_order: number, code: row?.code ?? `R-${number}`, description: value(fields, 'description') });
+          sort_order: number, code: row?.code ?? `R-${number}`, description });
         tables.responsibility_constraints = tables.responsibility_constraints.filter((item) => item.responsibility_id !== id);
         tables.responsibility_constraints.push(...selected(fields, 'constraints').map((constraint_id) => ({ responsibility_id: id, constraint_id })));
       }),

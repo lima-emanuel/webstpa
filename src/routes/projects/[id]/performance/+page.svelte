@@ -1,7 +1,8 @@
 <script lang="ts">
   import { uuidv7 } from 'uuidv7';
   import { useWorkspace } from '#lib/workspace.svelte.js';
-  import { componentName, eligibleController, linkLabel } from '#lib/domain/control-structure-checker.js';
+  import { componentName, eligibleController } from '#lib/domain/control-structure-checker.js';
+  import { sharedRequirementMessage } from '#lib/domain/stride-engine.js';
   import { nextNumber, remove, upsert } from '#lib/domain/edits.js';
   import { allocationRefs, candidates, domainNames, requirementDetails, type Allocation, type Domain, type RequirementDomain, type Resource } from '#lib/domain/performance.js';
   import { priorities, requirementTables, resources, type Row } from '#lib/domain/stpa-schema.js';
@@ -196,10 +197,9 @@
                     <button class="secondary compact" onclick={() => beginInline(domain, requirement.id)}>Edit Requirement</button>
                     <button class="secondary compact" onclick={() => editAllocation(domain, requirement.id, row)}>Allocation</button></div>
                   {#if inline === requirement.id}
-                    {@const shared = domain === 'security' ? data.stride_requirement_imports.filter((item) => item.stride_requirement_id === requirement.id)
-                      .flatMap((item) => data.component_links.filter((link) => item.link_id === link.id)) : []}
+                    {@const shared = domain === 'security' ? sharedRequirementMessage(data, requirement.id) : undefined}
                     <form class="form-stack" onsubmit={(event) => { event.preventDefault(); workspace.run(() => saveInline(domain, requirement.id)); }}>
-                      {#if shared.length}<p class="callout">Also shared with: {shared.map((link) => linkLabel(data, link)).join('; ')}.</p>{/if}
+                      {#if shared}<p class="callout">{shared}</p>{/if}
                       {#if domain !== 'business'}<label class="field">{domain === 'safety' ? 'Cause' : 'Threat'}<textarea rows="2" bind:value={inlineFields.cause}></textarea></label>{/if}
                       <label class="field">Requirement<textarea rows="2" required bind:value={inlineFields.text}></textarea></label>
                       <label class="field">Mechanism<textarea rows="2" bind:value={inlineFields.mechanism}></textarea></label>

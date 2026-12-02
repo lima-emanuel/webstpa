@@ -31,7 +31,14 @@ export const chooseBackup = () => fileOpen(workspaceOptions);
 export async function readProjectFile(file: FileWithHandle): Promise<StpaFile> {
   if (!file.name.toLowerCase().endsWith('.stpa')) throw new Error('Choose a .stpa project file.');
   if (file.size > fileLimit) throw new Error('The project file exceeds 32 MiB.');
-  return parseProject(JSON.parse(await file.text()));
+  const text = await file.text();
+  let input: unknown;
+  try {
+    input = JSON.parse(text);
+  } catch {
+    throw new Error('This project file does not contain valid JSON. Choose an intact .stpa file.');
+  }
+  return parseProject(input);
 }
 
 function filename(name: string) {

@@ -250,12 +250,20 @@ export const stpaSchema = z.strictObject({
   });
   const allocationColumns = ['safety_requirement_id', 'stride_requirement_id', 'business_requirement_id'] as const;
   const domains = ['safety', 'security', 'business'];
+  const allocations = new Set<string>();
   data.resource_requirement_allocations.forEach((row, number) => {
     allocationColumns.forEach((column, index) => {
       if ((row[column] !== null) !== (row.domain === domains[index])) {
         issue('resource_requirement_allocations', number, column, 'Allocation must reference exactly one requirement of its domain');
       }
     });
+    const column = allocationColumns[domains.indexOf(row.domain)];
+    if (!column || row[column] === null) return;
+    const key = [row.controller_id, row.resource_id, row[column]].join(':');
+    if (allocations.has(key)) {
+      issue('resource_requirement_allocations', number, 'resource_id', 'This requirement is already allocated to this resource for this controller');
+    }
+    allocations.add(key);
   });
   data.requirement_interactions.forEach((row, number) => {
     for (const side of ['a', 'b'] as const) {
@@ -265,7 +273,17 @@ export const stpaSchema = z.strictObject({
     }
     if (row.req_a_id === row.req_b_id) issue('requirement_interactions', number, 'req_b_id', 'Choose two distinct requirements');
   });
+  const linkEndpoints = new Set<string>();
+  data.component_links.forEach((row, number) => {
+    const key = `${row.source_id}:${row.target_id}`;
+    if (linkEndpoints.has(key)) issue('component_links', number, 'target_id', 'A link already connects these components in this direction');
+    linkEndpoints.add(key);
+  });
+  const attachmentSlots = new Set<string>();
   data.project_attachments.forEach((row, number) => {
+    const key = `${row.project_id}:${row.slot_order}`;
+    if (attachmentSlots.has(key)) issue('project_attachments', number, 'slot_order', `Diagram attachment slot ${row.slot_order} is used more than once`);
+    attachmentSlots.add(key);
     const bytes = row.data.slice(0, 12);
     if (!(row.mime_type === 'image/png' ? bytes.startsWith('iVBORw0KGgo') : bytes.startsWith('/9j/'))) {
       issue('project_attachments', number, 'data', 'Image does not match its declared type');
@@ -282,7 +300,14 @@ export function emptyProject(project: Project): StpaFile {
 export function parseProject(input: unknown): StpaFile {
   const result = stpaSchema.safeParse(input);
   if (result.success) return result.data;
-  throw new Error(result.error.issues.slice(0, 5).map((item) => `${item.path.join('.') || 'Project'}: ${item.message}`).join('; '));
+  const label = (part: PropertyKey | undefined) => String(part ?? '').replaceAll('_', ' ');
+  throw new Error(result.error.issues.slice(0, 5).map(({ path, message }) => {
+    const [root, field, index, column] = path;
+    if (root === 'tables' && typeof index === 'number') {
+      return `${label(field)}, row ${index + 1}${column ? ` (${label(column)})` : ''}: ${message}`;
+    }
+    return `${path.map(label).join(' / ') || 'Project'}: ${message}`;
+  }).join('; '));
 }
 
 export async function copyProject(source: StpaFile, newProjectId = uuidv7()): Promise<StpaFile> {

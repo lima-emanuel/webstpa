@@ -39,3 +39,35 @@
 **Decision:** Run the WebKit suite in isolated, normal persistent profiles, and test the unavailable-storage guard separately. On handoff, drain RPCs, close SQLite, release the pool's handles, terminate the worker, and acknowledge. The requester then queues a bounded lock request rather than polling for immediate availability or stealing the lock.
 
 **Rationale:** The workflow exercises real persistence and addresses WebKit's lock publication timing without weakening exclusivity or accepting temporary storage.
+
+## 2026-12-02 19:35 BRT — Keep exact cell marks after a change in matrix scope
+
+**Context:** A new context dimension can make a previously exact cell mark impossible to locate, while deletion of a filtered value can make the matrix appear empty.
+
+**Decision:** Check cell marks against the current set of variables and values. Keep out-of-scope marks and their trace links, but ask the analyst to re-scope each mark to one complete context. Clear stale filters in the UI and ignore them in the worker.
+
+**Rationale:** Expanding an old mark across every new value would silently change the analysis. Re-scoping preserves the mark's identity, notes, and linked scenarios without assuming whether the added dimension matters.
+
+## 2026-12-02 19:41 BRT — Serialize restores and invalidate portable file links
+
+**Context:** A workspace restore replaces the contents under project IDs, potentially reusing a revision that still points to an unrelated portable file.
+
+**Decision:** Queue restores with project mutations and exclude in-flight file saves. After SQLite commits, discard file links for the union of previous and restored project IDs, refresh the list, and clear the selection. Test the existing staged-backup validation with real SQLite, independently of OPFS.
+
+**Rationale:** A rejected backup leaves both the workspace and its file links intact. A successful restore cannot make a stale local file appear up to date or silently direct the next Save to it.
+
+## 2026-12-02 19:44 BRT — Validate before persistence and report each signal link once
+
+**Context:** Three SQLite uniqueness constraints were missing from portable validation. STRIDE report groups also repeated controller-to-controller flows, and the causal engine only found direct subordinate control paths.
+
+**Decision:** Validate the SQL-equivalent composite keys with readable errors. Keep a STRIDE flow under its eligible source controller, or its eligible target if the source is outside scope. Recognize a subordinate controller's directed path through one actuator to an affected process.
+
+**Rationale:** Portable files fail early with useful messages, reports remain complete without duplicating recommendation bodies, and indirect control routes surface the same conflicting-command scenario as direct routes.
+
+## 2026-12-02 19:44 BRT — Preserve methodology pixels with a smaller offline cache
+
+**Context:** The chosen desktop snapshots preserve the original PNG bytes, but the PWA was precaching 25.0 MB of those diagrams.
+
+**Decision:** Recompress the PNGs losslessly, remove fully opaque alpha channels where applicable, and retain the original paths and dimensions. Lower the Workbox per-file ceiling to 4.25 MiB.
+
+**Rationale:** All nine diagrams remain available offline and decode to the same pixels. Two originals are 16,384 pixels wide, which exceeds the single-image WebP dimension limit; keeping PNG avoids resizing or tiling. The original files remain in the desktop tag.

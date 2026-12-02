@@ -66,6 +66,35 @@ export interface MatrixRequest {
   filters: Context;
   page: number;
 }
+
+type ContextVariables = ReturnType<typeof contextVariables>;
+
+export function validContextFilters(variables: ContextVariables, filters: Context): Context {
+  return Object.fromEntries(variables
+    .filter(({ id, values }) => values.some((value) => value.id === filters[id]))
+    .map(({ id }) => [id, filters[id]]));
+}
+
+export function isCompleteContext(variables: ContextVariables, context: Context) {
+  return Object.keys(context).length === variables.length &&
+    variables.every(({ id, values }) => values.some((value) => value.id === context[id]));
+}
+
+export function markContexts(data: Tables) {
+  const contexts = new Map<string, Context>();
+  for (const { uca_id, variable_id, value_id } of data.uca_context_conditions) {
+    const context = contexts.get(uca_id) ?? {};
+    context[variable_id] = value_id;
+    contexts.set(uca_id, context);
+  }
+  return contexts;
+}
+
+export function sameContext(first: Context, second: Context) {
+  const entries = Object.entries(first);
+  return entries.length === Object.keys(second).length && entries.every(([id, value]) => second[id] === value);
+}
+
 export function computeMatrix(data: Tables, { controllerId, actionId, filters, page }: MatrixRequest) {
   const controller = data.components.find((item) => item.id === controllerId);
   if (controller?.kind !== 'controller' || controller.is_external ||
@@ -73,7 +102,10 @@ export function computeMatrix(data: Tables, { controllerId, actionId, filters, p
     throw new Error('Choose an internal controller and one of its control actions.');
   }
   const variables = contextVariables(data, controllerId);
-  const choices = variables.map(({ id, values }) => filters[id] ? values.filter((value) => value.id === filters[id]) : values);
+  const choices = variables.map(({ id, values }) => {
+    const selected = values.find((value) => value.id === filters[id]);
+    return selected ? [selected] : values;
+  });
   const total = choices.reduce((size, items) => size * BigInt(items.length), 1n);
   const guarded = total > matrixLimit;
   const pageSize = guarded ? 200 : matrixLimit;
@@ -81,14 +113,11 @@ export function computeMatrix(data: Tables, { controllerId, actionId, filters, p
   const requested = BigInt(Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(page) || 0)));
   const currentPage = requested > maxPage ? maxPage : requested;
   const marked = data.ucas.filter((item) => item.controller_id === controllerId && item.control_action_id === actionId);
-  const predicates = new Map<string, Row<'uca_context_conditions'>[]>();
-  for (const condition of data.uca_context_conditions) {
-    const list = predicates.get(condition.uca_id) ?? [];
-    list.push(condition);
-    predicates.set(condition.uca_id, list);
-  }
+  const contexts = markContexts(data);
   const cellsByType = ucaTypes.map((type) => marked.filter((row) => row.uca_type === type)
-    .map((row) => ({ ...row, conditions: predicates.get(row.id) ?? [] })));
+    .map((row) => ({ ...row, context: contexts.get(row.id) ?? {} }))
+    .filter((row) => row.origin === 'rule' || isCompleteContext(variables, row.context))
+    .map((row) => ({ ...row, conditions: Object.entries(row.context) })));
   const rows = [];
   for (let offset = 0; offset < pageSize; offset++) {
     let value = currentPage * BigInt(pageSize) + BigInt(offset);
@@ -101,9 +130,7 @@ export function computeMatrix(data: Tables, { controllerId, actionId, filters, p
     }
     const cells = cellsByType.map((records) => {
       const matches = records.filter((row) =>
-        (row.origin === 'rule' || row.conditions.length === variables.length) &&
-        row.conditions.every((condition) => context[condition.variable_id] === condition.value_id)
-      );
+        row.conditions.every(([id, value]) => context[id] === value));
       return {
         marks: matches.map(({ id, code, is_hazardous }) => ({ id, code, is_hazardous })),
         contradiction: matches.some((row) => row.origin === 'rule' && row.is_hazardous === 1) &&

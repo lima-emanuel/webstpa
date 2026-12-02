@@ -6,12 +6,13 @@ import { line, type Report } from './report-model';
 
 export function strideReport({ project, tables }: StpaFile): Report {
   const omitted = tables.component_links.filter((row) => linkKind(tables, row) !== 'signal');
-  const controllers = tables.components.filter(eligibleController);
-  const sections = controllers.flatMap((controller) => strideLinks(tables, controller.id).map((link) => {
+  const controllers = new Map(tables.components.filter(eligibleController).map((row) => [row.id, row.name]));
+  const sections = strideLinks(tables).map((link) => {
+    const controller = controllers.get(link.source_id) ?? controllers.get(link.target_id);
     const imported = new Set(tables.stride_requirement_imports.filter((item) => item.link_id === link.id).map((item) => item.stride_requirement_id));
     const { actions, variables } = linkSignals(tables, link.id);
     return {
-      title: `${controller.name} · ${linkLabel(tables, link)}`,
+      title: `${controller} · ${linkLabel(tables, link)}`,
       records: [
         { title: link.is_trust_boundary ? 'Data flow · trust boundary' : 'Data flow · no trust boundary',
           lines: [line('Control actions', actions.map((row) => row.name).join(', ')),
@@ -26,7 +27,7 @@ export function strideReport({ project, tables }: StpaFile): Report {
         }))
       ]
     };
-  }));
+  });
   return { name: 'STRIDE Report', project, sections: [
     ...sections, { title: 'Omitted physical and empty links', records: omitted.map((row) =>
       ({ title: linkLabel(tables, row), lines: [linkKind(tables, row) === 'physical' ? 'Physical / energy link' : 'No carried signals'] })) }

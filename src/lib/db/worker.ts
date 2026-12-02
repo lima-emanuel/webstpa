@@ -4,12 +4,12 @@ import {
   copyProject, emptyProject, parseProject, projectSchema, type Project, type StpaFile
 } from '../domain/stpa-schema';
 import { computeMatrix, type MatrixRequest } from '../domain/uca-matrix';
-import { databaseVersion, initializeDatabase } from './migrations';
+import { initializeDatabase } from './migrations';
 import { deleteProject, insertProject, listProjects, readProject, saveProject, searchRequirements } from './repositories/projects';
+import { restoreProjects, validateBackupBytes } from './repositories/backup';
 
 const workspace = '/workspace.db';
 const staging = '/restore.db';
-const backupLimit = 128 * 1024 * 1024;
 let sqlite: Sqlite3Static;
 let pool: SAHPoolUtil;
 let database: Database | undefined;
@@ -23,12 +23,6 @@ function project(id: string) {
   if (!result) throw new Error('Project not found.');
   return result;
 }
-function databaseSchema(connection: Database) {
-  return JSON.stringify(connection.selectObjects(
-    "SELECT type, name, tbl_name, sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_stat%' ORDER BY name"
-  ));
-}
-
 const api = {
   async open(directory: string) {
     sqlite = await sqlite3Init();
@@ -85,24 +79,12 @@ const api = {
   },
   async restore(bytes: Uint8Array) {
     const active = db();
-    if (bytes.byteLength < 100 || bytes.byteLength > backupLimit) throw new Error('Invalid SQLite backup size.');
+    validateBackupBytes(bytes);
     let imported: Database | undefined;
     try {
       await pool.importDb(staging, bytes);
       imported = new sqlite.oo1.DB(staging, 'r', 'opfs-sahpool');
-      imported.exec('PRAGMA trusted_schema = OFF');
-      if (imported.selectValue('PRAGMA user_version') !== databaseVersion ||
-          databaseSchema(imported) !== databaseSchema(active) ||
-          imported.selectValue('PRAGMA integrity_check') !== 'ok' ||
-          imported.selectObjects('PRAGMA foreign_key_check').length) {
-        throw new Error('This is not a compatible WebSTPA workspace backup.');
-      }
-      const source = imported;
-      const projects = listProjects(source).map(({ id }) => parseProject(readProject(source, id)));
-      active.transaction(() => {
-        active.exec('DELETE FROM projects');
-        for (const snapshot of projects) insertProject(active, snapshot);
-      });
+      restoreProjects(active, imported);
     } finally {
       imported?.close();
       pool.unlink(staging);

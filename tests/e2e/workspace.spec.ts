@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { Buffer } from 'node:buffer';
 import { test } from './fixtures';
 import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { sampleProject } from '../test-data';
 
 const body = (page: Page) => page.getByRole('main');
 const navigation = (page: Page) => page.getByRole('navigation', { name: 'Analysis modules' });
@@ -44,6 +45,13 @@ async function fileFallback(context: BrowserContext) {
 async function upload(page: Page, button: Locator, file: { buffer: Buffer; name: string }, mimeType = 'application/json') {
   await button.click();
   await page.locator('input[data-test-picker="open"]').setInputFiles({ ...file, mimeType });
+}
+async function dropProject(page: Page, name: string, text: string) {
+  await page.evaluate(({ name, text }) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([text], name, { type: 'application/json' }));
+    document.body.dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer }));
+  }, { name, text });
 }
 
 test('auto-saves a project and routed edits across hard reloads', async ({ page }) => {
@@ -109,18 +117,42 @@ test('exports and atomically restores a SQLite workspace backup', async ({ page,
   await ready(page);
   await create(page, 'Workspace backup test');
   await addLoss(page, 'Backup checkpoint.');
+  await download(page, page.getByRole('button', { name: 'Save As', exact: true }));
+  await expect(page.getByText('File up to date')).toBeVisible();
+  const keptId = new URL(page.url()).hash.split('/')[2];
   await page.getByRole('button', { name: 'Workspace backup', exact: true }).click();
   const backup = await download(page, dialog(page).getByRole('button', { name: 'Download SQLite Backup' }));
   expect(backup.buffer.subarray(0, 15).toString()).toBe('SQLite format 3');
   await dialog(page).getByRole('button', { name: 'Close dialog' }).click();
-  await addLoss(page, 'Not in the backup.');
+  await page.getByRole('link', { name: 'Projects', exact: true }).click();
+  await create(page, 'Not in the backup');
+  await download(page, page.getByRole('button', { name: 'Save As', exact: true }));
+  await expect(page.getByText('File up to date')).toBeVisible();
+  const removedId = new URL(page.url()).hash.split('/')[2];
   await page.getByRole('button', { name: 'Workspace backup', exact: true }).click();
+  const corrupt = { name: 'corrupt.sqlite', buffer: Buffer.alloc(128) };
+  await upload(page, dialog(page).getByRole('button', { name: 'Choose Backup' }), corrupt, 'application/vnd.sqlite3');
+  await dialog(page).getByRole('button', { name: 'Replace Workspace' }).click();
+  await expect(dialog(page).getByRole('alert')).toHaveText('This file is not a SQLite workspace backup.');
+  await expect(page.getByText('File up to date')).toBeVisible();
   await upload(page, dialog(page).getByRole('button', { name: 'Choose Backup' }), backup, 'application/vnd.sqlite3');
   await dialog(page).getByRole('button', { name: 'Replace Workspace' }).click();
   await expect(page.getByRole('link', { name: 'Workspace backup test' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Not in the backup' })).toHaveCount(0);
+  const keys = await page.evaluate(() => new Promise<IDBValidKey[]>((resolve, reject) => {
+    const request = indexedDB.open('keyval-store');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const store = request.result.transaction('keyval').objectStore('keyval');
+      const list = store.getAllKeys();
+      list.onsuccess = () => { request.result.close(); resolve(list.result); };
+      list.onerror = () => { request.result.close(); reject(list.error); };
+    };
+  }));
+  expect(keys.filter((key) => String(key).endsWith(keptId) || String(key).endsWith(removedId))).toEqual([]);
   await page.getByRole('link', { name: 'Workspace backup test' }).click();
   await expect(body(page).getByText('Backup checkpoint.')).toBeVisible();
-  await expect(body(page).getByText('Not in the backup.')).toHaveCount(0);
+  await expect(page.getByText('Not saved to file')).toBeVisible();
 });
 
 test('loads examples, edits STPA, STRIDE and conflicts, and exports all reports offline', async ({ page, context }) => {
@@ -270,6 +302,29 @@ test('models a controller, marks a contradictory context, and adopts a linked sc
   await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
   await expect(matrix.getByRole('button', { name: /^not provided, row 1, contradiction:/ })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Add Process Variable' }).click();
+  await dialog(page).getByLabel('Variable name').fill('Operating mode');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Add Value' }).click();
+  await dialog(page).getByLabel('Value', { exact: true }).fill('Normal');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('The context variables changed.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Re-scope NH-1' }).click();
+  await expect(dialog(page).getByLabel('Demand').locator('option:checked')).toHaveText('Low');
+  await dialog(page).getByLabel('Operating mode').selectOption({ label: 'Normal' });
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Re-scope NH-1' })).toHaveCount(0);
+  await expect(matrix.getByRole('button', { name: /^not provided, row 1, contradiction:.*NH-1/ })).toBeVisible();
+  await page.getByText('Filter context variables', { exact: true }).click();
+  const filter = page.getByRole('combobox', { name: 'Demand', exact: true });
+  await filter.selectOption({ label: 'High' });
+  await page.getByRole('button', { name: 'Demand', exact: true }).click();
+  await page.getByRole('listitem').filter({ has: page.getByText('High', { exact: true }) }).getByRole('button', { name: 'Edit' }).click();
+  await dialog(page).getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Confirm delete' }).click();
+  await expect(filter).toHaveValue('');
+  await expect(matrix.getByRole('button', { name: /^not provided, row 1, contradiction:.*NH-1/ })).toBeVisible();
+
   await navigation(page).getByRole('link', { name: '4. Loss Scenarios' }).click();
   await page.getByRole('button', { name: /^Show Generated Scenarios/ }).click();
   const actuatorScenario = page.getByRole('listitem').filter({ hasText: 'The issued action is missing at Valve.' });
@@ -281,6 +336,148 @@ test('models a controller, marks a contradictory context, and adopts a linked sc
   await page.getByRole('button', { name: 'Search requirements' }).click();
   await dialog(page).getByRole('searchbox').fill('control actions arrive');
   await expect(dialog(page).getByRole('link', { name: 'R-1 · Safety' })).toBeVisible();
+});
+
+test('rejects invalid uploads and opens projects dropped or launched as .stpa files', async ({ page, context }) => {
+  await fileFallback(context);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'launchQueue', {
+      configurable: true,
+      value: { setConsumer: (consumer: unknown) => Reflect.set(window, 'consumeTestLaunch', consumer) }
+    });
+  });
+  await ready(page);
+  await upload(page, page.getByRole('button', { name: 'Open project', exact: true }),
+    { name: 'invalid.stpa', buffer: Buffer.from('not valid JSON') });
+  await expect(page.getByRole('alert')).toHaveText('This project file does not contain valid JSON. Choose an intact .stpa file.');
+  const dropped = sampleProject().file;
+  dropped.project.name = 'Dropped analysis';
+  await dropProject(page, 'dropped.stpa', JSON.stringify(dropped));
+  await expect(page.getByRole('heading', { name: dropped.project.name })).toBeVisible();
+  const launched = sampleProject().file;
+  launched.project.name = 'Launched analysis';
+  await page.evaluate(async (content) => {
+    const root = await navigator.storage.getDirectory();
+    const handle = await root.getFileHandle('launched.stpa', { create: true });
+    // Simulate the browser delivering a file handle after opening the app.
+    Reflect.get(window, 'consumeTestLaunch')({ files: [{
+      getFile: async () => {
+        const file = await handle.getFile();
+        return new File([content], file.name, { type: 'application/json' });
+      }
+    }] });
+  }, JSON.stringify(launched));
+  await expect(page.getByRole('heading', { name: launched.project.name })).toBeVisible();
+});
+
+test('reuses and detaches STRIDE requirements and identifies all affected links', async ({ page }) => {
+  await ready(page);
+  await dropProject(page, 'shared.stpa', JSON.stringify(sampleProject().file));
+  await navigation(page).getByRole('link', { name: 'STRIDE', exact: true }).click();
+  const signal = page.getByLabel('Signal link');
+  await signal.selectOption({ label: 'Controller → Actuator' });
+  await page.getByRole('button', { name: 'Show Threat Templates' }).click();
+  await page.getByRole('button', { name: 'Use Template' }).first().click();
+  await dialog(page).getByLabel('Title', { exact: true }).fill('Shared signal integrity');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  const record = page.getByRole('listitem').filter({ has: page.getByText('Shared signal integrity', { exact: true }) });
+  await expect(record).toBeVisible();
+  await signal.selectOption({ label: 'Controller → Secondary' });
+  await page.getByRole('button', { name: 'Reuse Requirement' }).click();
+  await dialog(page).getByLabel('Existing requirement').selectOption({ label: 'R_Sec-1 · Shared signal integrity' });
+  await dialog(page).getByRole('button', { name: 'Import Requirement' }).click();
+  await expect(record.getByText('Imported', { exact: true })).toBeVisible();
+  await record.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(dialog(page).getByText(/Edits will also affect: Controller → Actuator/)).toBeVisible();
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+  await signal.selectOption({ label: 'Controller → Actuator' });
+  await record.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(dialog(page).getByText(/Edits and deletion will also affect: Controller → Secondary/)).toBeVisible();
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+
+  await navigation(page).getByRole('link', { name: 'Resources & Conflicts' }).click();
+  await page.getByRole('button', { name: 'Security Allocations' }).click();
+  await page.getByRole('button', { name: 'Allocate', exact: true }).click();
+  await dialog(page).getByLabel('Resource allocation requirement').fill('Validate every signal.');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(body(page).getByText('Validate every signal.')).toBeVisible();
+  await page.getByRole('button', { name: 'Compare Domains' }).click();
+  await page.getByRole('button', { name: 'Edit Requirement' }).click();
+  await expect(body(page).getByText(/Edits will also affect: Controller → Actuator; Controller → Secondary/)).toBeVisible();
+  await body(page).getByRole('button', { name: 'Cancel' }).click();
+
+  await navigation(page).getByRole('link', { name: 'STRIDE', exact: true }).click();
+  await signal.selectOption({ label: 'Controller → Secondary' });
+  await record.getByRole('button', { name: 'Detach' }).click();
+  await expect(record).toHaveCount(0);
+  await signal.selectOption({ label: 'Controller → Actuator' });
+  await expect(record).toBeVisible();
+  await expect(record.getByText('Imported', { exact: true })).toHaveCount(0);
+});
+
+test('uploads, replaces and removes diagram attachments', async ({ page }) => {
+  await ready(page);
+  await create(page, 'Diagram analysis');
+  await navigation(page).getByRole('link', { name: 'Reports', exact: true }).click();
+  await page.getByText('Project diagram attachments', { exact: true }).click();
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQq0gHAAHNAQa/AIrtAAAAAElFTkSuQmCC', 'base64');
+  const input = page.getByLabel('Diagram slot 2');
+  const image = page.getByRole('img', { name: 'Project diagram attachment 2' });
+  for (const name of ['diagram.png', 'replacement.png']) {
+    await input.setInputFiles({ name, mimeType: 'image/png', buffer: png });
+    await expect(page.getByText(`Attachment 2 · ${name}`)).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 1);
+  }
+  await expect(page.getByText('Attachment 2 · diagram.png')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Attachment 2 · replacement.png')).toBeVisible();
+  await page.getByText('Project diagram attachments', { exact: true }).click();
+  await page.getByRole('button', { name: 'Remove Attachment' }).click();
+  await expect(image).toHaveCount(0);
+});
+
+test('allocates a business requirement across seven resources and edits its shared text inline', async ({ page }) => {
+  await ready(page);
+  await dropProject(page, 'business.stpa', JSON.stringify(sampleProject().file));
+  await navigation(page).getByRole('link', { name: 'Business', exact: true }).click();
+  await page.getByRole('button', { name: 'Add Business Requirement' }).click();
+  await dialog(page).getByLabel('Requirement', { exact: true }).fill('Keep operations available.');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(body(page).getByText('Keep operations available.')).toBeVisible();
+  await navigation(page).getByRole('link', { name: 'Resources & Conflicts' }).click();
+  const resource = page.getByLabel('Shared resource');
+  await expect(resource.getByRole('option')).toHaveCount(7);
+  await page.getByRole('button', { name: 'Business Allocations' }).click();
+  for (const option of await resource.getByRole('option').allTextContents()) {
+    await resource.selectOption({ label: option });
+    await page.getByRole('button', { name: 'Allocate', exact: true }).click();
+    await dialog(page).getByLabel('Resource allocation requirement').fill(`Reserve ${option} capacity.`);
+    await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(body(page).getByText(`Reserve ${option} capacity.`)).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Compare Domains' }).click();
+  await page.getByRole('button', { name: 'Edit Requirement' }).click();
+  await body(page).getByLabel('Requirement', { exact: true }).fill('Maintain availability during updates.');
+  await body(page).getByRole('button', { name: 'Save Requirement' }).click();
+  await expect(body(page).getByText('Maintain availability during updates.')).toBeVisible();
+  await navigation(page).getByRole('link', { name: 'Business', exact: true }).click();
+  await expect(body(page).getByText('Maintain availability during updates.')).toBeVisible();
+});
+
+test('reports Step 2 sanity gaps and cascades component deletion to links', async ({ page }) => {
+  await ready(page);
+  await dropProject(page, 'control.stpa', JSON.stringify(sampleProject().file));
+  await navigation(page).getByRole('link', { name: '2. Control Structure' }).click();
+  await page.getByText('Sanity checker', { exact: true }).click();
+  await expect(body(page).getByText('Secondary: no control action defined.')).toBeVisible();
+  const component = page.getByRole('listitem').filter({ has: page.getByText('Secondary', { exact: true }) });
+  await component.getByRole('button', { name: 'Edit', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Confirm delete' }).click();
+  await expect(body(page).getByText('Secondary: no control action defined.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Links', exact: true }).click();
+  await expect(body(page).getByText('Controller → Secondary')).toHaveCount(0);
+  await expect(body(page).getByText('Controller → Actuator')).toBeVisible();
 });
 
 test('blocks editing instead of using volatile storage when OPFS is unavailable', async ({ page }) => {

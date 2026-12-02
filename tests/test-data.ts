@@ -62,3 +62,47 @@ export function sampleProject() {
   data.uca_hazards.push({ uca_id: uca.id, hazard_id: hazard.id });
   return { file, data, controller, action, uca, toActuator, feedback, variable, on, off, loss, hazard };
 }
+
+export function sampleRequirements() {
+  const sample = sampleProject();
+  const { file, data, controller, uca, hazard, toActuator, feedback } = sample;
+  const owner = { project_id: file.project.id, controller_id: controller.id };
+  const details = { mechanism: 'Shared mechanism', performance_req: 'Within 10 ms' };
+  const constraint = { project_id: owner.project_id, id: uuidv7(), sort_order: 1, code: 'SSC-1', description: 'Maintain service' };
+  data.safety_constraints.push(constraint);
+  data.safety_constraint_hazards.push({ constraint_id: constraint.id, hazard_id: hazard.id });
+  const responsibility = { ...constraint, controller_id: controller.id, id: uuidv7(), code: 'R-1', description: 'Monitor service' };
+  data.responsibilities.push(responsibility);
+  data.responsibility_constraints.push({ responsibility_id: responsibility.id, constraint_id: constraint.id });
+  const safety: Row<'loss_scenario_requirements'> = {
+    ...owner, ...details, id: uuidv7(), code: 'R-1', priority: 'high', category: 'control_path',
+    uca_id: uca.id, causal_component_id: toActuator.target_id, source_component_id: controller.id,
+    target_component_id: toActuator.target_id, cause: 'Delayed actuation', recommendation: 'Enforce timing'
+  };
+  const security: Row<'stride_requirements'> = {
+    ...details, id: uuidv7(), project_id: owner.project_id, link_id: toActuator.id, code: 'R_Sec-1', priority: 'high',
+    locus: 'target', component_id: toActuator.target_id, dfd_kind: 'process', stride_category: 'T',
+    title: 'Data integrity', threat_description: 'Unauthorized changes', recommendation: 'Verify message integrity', controls_json: '[]'
+  };
+  const business = { ...owner, ...details, id: uuidv7(), code: 'R_Bus-1', requirement: "Keep 100% of O'Brien's _quota_." };
+  const consolidated: Row<'consolidated_resource_requirements'> = {
+    ...owner, id: uuidv7(), resource_id: 'processor', code: 'RQ-1', requirement: 'Budget processing time'
+  };
+  const allocation: Row<'resource_requirement_allocations'> = {
+    ...owner, id: uuidv7(), resource_id: 'processor', domain: 'business', business_requirement_id: business.id,
+    safety_requirement_id: null, stride_requirement_id: null, resource_requirement: 'Reserve one time slice'
+  };
+  const interaction: Row<'requirement_interactions'> = {
+    ...owner, id: uuidv7(), resource_id: null, kind: 'conflict', severity: 'high',
+    req_a_domain: 'business', req_a_id: business.id, req_b_domain: 'safety', req_b_id: safety.id,
+    rationale: 'Competing deadlines', resolution_notes: 'Prioritize safety'
+  };
+  data.loss_scenario_requirements.push(safety);
+  data.stride_requirements.push(security);
+  data.stride_requirement_imports.push({ link_id: feedback[2].id, stride_requirement_id: security.id });
+  data.business_requirements.push(business);
+  data.consolidated_resource_requirements.push(consolidated);
+  data.resource_requirement_allocations.push(allocation);
+  data.requirement_interactions.push(interaction);
+  return { ...sample, constraint, responsibility, safety, security, business, consolidated, allocation, interaction };
+}

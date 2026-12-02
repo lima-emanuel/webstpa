@@ -77,7 +77,8 @@ export class WorkspaceConnection {
         result(true);
         await keep;
       } catch (error) {
-        if (error instanceof Error && error.name === 'NoModificationAllowedError') this.notify('busy');
+        if (error instanceof Error &&
+            (error.name === 'NoModificationAllowedError' || error.message.includes('NoModificationAllowedError'))) this.notify('busy');
         else this.notify('unavailable', error instanceof Error ? error.message : 'Unable to open persistent storage.');
         result(false);
       } finally {

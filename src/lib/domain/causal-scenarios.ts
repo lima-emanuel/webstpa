@@ -139,12 +139,20 @@ export function generateScenarios(data: Tables, uca: Row<'ucas'>): Scenario[] {
     }
   }
 
+  const subordinateOutputs = new Set(data.component_links
+    .filter((link) => subordinate.has(link.source_id)).map((link) => link.target_id));
+  const subordinateActuators = new Set([...subordinateOutputs].filter((id) => components.get(id)?.kind === 'actuator'));
+  for (const link of data.component_links) {
+    if (subordinateActuators.has(link.source_id) && components.get(link.target_id)?.kind === 'controlled_process') {
+      subordinateOutputs.add(link.target_id);
+    }
+  }
   for (const process of affectedProcesses.values()) {
     for (const child of data.components.filter((row) => row.parent_id === process.id)) {
       if (child.kind === 'input') add('Input', child, child, process);
       if (child.kind === 'environmental_disturbance') add('Environmental_disturbances', child, child, process);
     }
-    if (data.component_links.some((link) => link.target_id === process.id && subordinate.has(link.source_id))) {
+    if (subordinateOutputs.has(process.id)) {
       add('Control_action_HLC_CP', process, controller, process);
     }
   }

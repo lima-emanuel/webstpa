@@ -3,9 +3,11 @@ import init, { type Database, type Sqlite3Static } from '@sqlite.org/sqlite-wasm
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { uuidv7 } from 'uuidv7';
 import { initializeDatabase } from '../src/lib/db/migrations';
-import { deleteProject, insertProject, readProject, saveProject } from '../src/lib/db/repositories/projects';
-import { parseProject, tables, type RecordRow } from '../src/lib/domain/stpa-schema';
-import { sampleProject } from './test-data';
+import { backupLimit, restoreProjects, validateBackupBytes } from '../src/lib/db/repositories/backup';
+import { deleteProject, insertProject, readProject, saveProject, searchRequirements } from '../src/lib/db/repositories/projects';
+import { remove } from '../src/lib/domain/edits';
+import { parseProject, requirementTables, rowKey, tables, type RecordRow, type Table } from '../src/lib/domain/stpa-schema';
+import { sampleProject, sampleRequirements } from './test-data';
 
 let sqlite: Sqlite3Static;
 let db: Database;
@@ -53,10 +55,103 @@ test('updates saved projects with revision checks and atomic rollback', () => {
   const revision = saveProject(db, file, file.project.updated_at);
   expect(readProject(db, file.project.id)?.tables.hazards[0].description).toBe('Updated hazard');
   expect(() => saveProject(db, file, file.project.updated_at)).toThrow(/changed in another operation/);
-  data.component_links.push({ ...data.component_links[0], id: uuidv7() });
+  const other = sampleProject();
+  db.transaction(() => insertProject(db, other.file));
+  data.losses.push({ ...other.loss, project_id: file.project.id });
   file.project.name = 'Invalid revision';
   expect(() => saveProject(db, file, revision.updated_at)).toThrow(/UNIQUE/);
   expect(readProject(db, file.project.id)?.project.name).toBe('Saved revision');
+});
+
+test('searches all five domains, isolates projects, treats punctuation literally, and caps results', () => {
+  const { file, data, business, security, safety, constraint, consolidated } = sampleRequirements();
+  const other = sampleRequirements();
+  db.transaction(() => { insertProject(db, file); insertProject(db, other.file); });
+  const search = (query: string) => searchRequirements(db, file.project.id, query);
+  expect(search('').map(({ domain, id }) => [domain, id])).toEqual([
+    ['business', business.id], ['consolidated_resource', consolidated.id], ['safety', safety.id],
+    ['safety_constraint', constraint.id], ['security', security.id]
+  ]);
+  expect(search(" % of o'brien's _quota_ ").map(({ id }) => id)).toEqual([business.id]);
+  expect(search('shared mechanism').map(({ id }) => id)).toEqual([business.id, safety.id, security.id]);
+  expect(search('Within 10 ms')).toHaveLength(3);
+  expect(search("x' OR 1=1")).toEqual([]);
+  for (let index = 0; index < 100; index++) {
+    data.business_requirements.push({ ...business, id: uuidv7(), code: `R_Bus-${index + 2}` });
+  }
+  saveProject(db, file, file.project.updated_at);
+  expect(search('%')).toHaveLength(100);
+});
+
+test.each([
+  ['controller and children', 'components', 'controller'],
+  ['actuator and nullable scenario references', 'components', 'actuator'],
+  ['context variable', 'process_variables', 'variable'],
+  ['context value', 'variable_values', 'on'],
+  ['hazard associations', 'hazards', 'hazard'],
+  ['loss associations', 'losses', 'loss'],
+  ['system constraint associations', 'safety_constraints', 'constraint'],
+  ['responsibility associations', 'responsibilities', 'responsibility'],
+  ['action and carried signals', 'control_actions', 'action'],
+  ['unsafe action and its scenarios', 'ucas', 'uca'],
+  ['importing link', 'component_links', 'importingLink'],
+  ['original link and reused security requirements', 'component_links', 'toActuator'],
+  ['safety interaction', 'loss_scenario_requirements', 'safety'],
+  ['security interaction', 'stride_requirements', 'security'],
+  ['business interaction', 'business_requirements', 'business'],
+  ['consolidated interaction', 'consolidated_resource_requirements', 'consolidated']
+] as const)('mirrors SQLite deletion of %s in the editable snapshot', (_, table, key) => {
+  const sample = sampleRequirements();
+  const { file, data, uca, variable, on, toActuator, interaction, safety, consolidated, security, business } = sample;
+  data.uca_context_conditions.push({ uca_id: uca.id, variable_id: variable.id, value_id: on.id });
+  data.requirement_interactions.push(
+    { ...interaction, id: uuidv7(), req_a_domain: 'security', req_a_id: security.id, req_b_id: safety.id },
+    { ...interaction, id: uuidv7(), req_a_domain: 'consolidated_resource', req_a_id: consolidated.id,
+      req_b_domain: 'business', req_b_id: business.id }
+  );
+  const owners = { ...sample, actuator: data.components.find((row) => row.id === toActuator.target_id)!,
+    importingLink: sample.feedback[2] };
+  const row = owners[key];
+  db.transaction(() => insertProject(db, file));
+  const snapshot = parseProject(readProject(db, file.project.id));
+  remove(snapshot.tables, table, row);
+  db.exec({ sql: `DELETE FROM "${table}" WHERE id = ?`, bind: [row.id] });
+  const stored = parseProject(readProject(db, file.project.id));
+  const sort = (rows: RecordRow[], table: Table) =>
+    [...rows].sort((first, second) => rowKey(table, first).localeCompare(rowKey(table, second)));
+  for (const name of tables) {
+    expect(sort(snapshot.tables[name], name), name).toEqual(sort(stored.tables[name], name));
+  }
+});
+
+test('rejects corrupted, undersized, and oversized backup data before staging', () => {
+  expect(() => validateBackupBytes(new Uint8Array(100))).toThrow(/not a SQLite workspace backup/);
+  expect(() => validateBackupBytes(new Uint8Array(99))).toThrow(/size/);
+  expect(() => validateBackupBytes(new Uint8Array(backupLimit + 1))).toThrow(/size/);
+  expect(() => validateBackupBytes(sqlite.capi.sqlite3_js_db_export(db))).not.toThrow();
+});
+
+test.each([
+  ['version', 'PRAGMA user_version = 0', /not a compatible/],
+  ['schema', 'CREATE TABLE extra (id TEXT)', /not a compatible/],
+  ['foreign keys', 'PRAGMA foreign_keys = OFF; DELETE FROM losses', /not a compatible/],
+  ['portable records', "UPDATE projects SET name = '   '", /Name is required/]
+] as const)('preserves the active workspace if a backup has invalid %s', (_, invalid, message) => {
+  const active = sampleRequirements();
+  const incoming = sampleRequirements();
+  db.transaction(() => insertProject(db, active.file));
+  const original = readProject(db, active.file.project.id);
+  const source = new sqlite.oo1.DB(':memory:');
+  try {
+    initializeDatabase(source);
+    source.transaction(() => insertProject(source, incoming.file));
+    source.exec(invalid);
+    expect(() => restoreProjects(db, source)).toThrow(message);
+    expect(readProject(db, active.file.project.id)).toMatchObject({ project: original!.project, tables: original!.tables });
+    expect(readProject(db, incoming.file.project.id)).toBeUndefined();
+  } finally {
+    source.close();
+  }
 });
 
 test.each(['insulin-pump-smartphone', 'small-satellite-system', 'drone-landing-system', 'medical-ventilator'])(

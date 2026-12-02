@@ -5,8 +5,8 @@ import { generateScenarios } from '../src/lib/domain/causal-scenarios';
 import { checkStructure, linkKind } from '../src/lib/domain/control-structure-checker';
 import { copyProject, parseProject, stpaSchema, tables, ucaTypes } from '../src/lib/domain/stpa-schema';
 import { categoriesByDfd, generateThreats, strideLinks } from '../src/lib/domain/stride-engine';
-import { computeMatrix, ucaText } from '../src/lib/domain/uca-matrix';
-import { sampleProject } from './test-data';
+import { computeMatrix, contextVariables, isCompleteContext, markContexts, ucaText, validContextFilters } from '../src/lib/domain/uca-matrix';
+import { sampleProject, sampleRequirements } from './test-data';
 
 test('projects all seven rules and marks only the contradictory Rule/NH cells', () => {
   const { data, file, controller, action, uca, variable, on, off } = sampleProject();
@@ -50,6 +50,40 @@ test('paginates large Cartesian products without materializing them', () => {
   expect(computeMatrix(data, { ...request, page: 0, filters: { [variable.id]: on.id } }).total).toBe('16384');
 });
 
+test('ignores removed values and stale variable keys without losing valid matrix filters', () => {
+  const { data, controller, action, variable, on, off } = sampleProject();
+  const second = { ...variable, id: uuidv7() };
+  const selected = { ...on, id: uuidv7(), variable_id: second.id };
+  data.process_variables.push(second);
+  data.variable_values.push(selected, { ...off, id: uuidv7(), variable_id: second.id });
+  const filters = { [variable.id]: on.id, [second.id]: selected.id, [uuidv7()]: on.id };
+  data.variable_values = data.variable_values.filter((row) => row.id !== on.id);
+  expect(validContextFilters(contextVariables(data, controller.id), filters)).toEqual({ [second.id]: selected.id });
+  const matrix = computeMatrix(data, { controllerId: controller.id, actionId: action.id, page: 3, filters });
+  expect(matrix).toMatchObject({ total: '1', page: 0 });
+  expect(matrix.rows[0].context).toEqual({ [variable.id]: off.id, [second.id]: selected.id });
+});
+
+test('detects an old exact cell mark and never widens it into newly valid contexts', () => {
+  const { data, controller, action, uca, variable, on } = sampleProject();
+  const cell = { ...uca, id: uuidv7(), code: 'NH-1', origin: 'cell' as const, is_hazardous: 0 as const };
+  const second = { ...variable, id: uuidv7() };
+  data.ucas.push(cell);
+  data.uca_context_conditions.push({ uca_id: cell.id, variable_id: variable.id, value_id: on.id });
+  data.process_variables.push(second);
+  const request = { controllerId: controller.id, actionId: action.id, page: 0, filters: {} };
+  const column = ucaTypes.indexOf(uca.uca_type);
+  expect(computeMatrix(data, request).rows[0].cells[column].contradiction).toBe(true);
+  const value = { ...on, id: uuidv7(), variable_id: second.id };
+  data.variable_values.push(value);
+  expect(isCompleteContext(contextVariables(data, controller.id), markContexts(data).get(cell.id)!)).toBe(false);
+  expect(computeMatrix(data, request).rows[0].cells[column]).toEqual({
+    marks: [{ id: uca.id, code: uca.code, is_hazardous: 1 }], contradiction: false
+  });
+  data.uca_context_conditions.push({ uca_id: cell.id, variable_id: second.id, value_id: value.id });
+  expect(computeMatrix(data, request).rows[0].cells[column].contradiction).toBe(true);
+});
+
 test('lowers all fourteen structural patterns and fixes the actuator control action branch', () => {
   const { data, uca } = sampleProject();
   const rows = generateScenarios(data, uca);
@@ -61,6 +95,18 @@ test('lowers all fourteen structural patterns and fixes the actuator control act
   expect(new Set(rows.map((row) => row.category)).size).toBe(4);
   expect(rows.filter((row) => row.pattern === 'Control_action_actuator').map((row) => row.variant)).toEqual(['missing', 'inappropriate']);
   expect(rows.every((row) => row.cause && row.recommendation)).toBe(true);
+});
+
+test('detects conflicting actions through a subordinate actuator only in the forward direction', () => {
+  const { data, controller, toActuator, uca } = sampleProject();
+  const secondary = data.components.find((row) => row.name === 'Secondary')!;
+  const process = data.components.find((row) => row.kind === 'controlled_process')!;
+  const route = data.component_links.find((row) => row.source_id === secondary.id && row.target_id === process.id)!;
+  route.target_id = toActuator.target_id;
+  const patterns = () => generateScenarios(data, uca).filter((row) => row.pattern === 'Control_action_HLC_CP');
+  expect(patterns()).toMatchObject([{ variant: 'conflicting', source_component_id: controller.id, target_component_id: process.id }]);
+  [route.source_id, route.target_id] = [route.target_id, route.source_id];
+  expect(patterns()).toEqual([]);
 });
 
 test('scopes STRIDE to signal-carrying links and generates context for every applicable locus', () => {
@@ -96,6 +142,32 @@ describe('portable project schema', () => {
     expect(() => parseProject(file)).toThrow(/Image does not match/);
     image.data = 'iVBORw0KGgoA' + 'AAAA'.repeat(800_000);
     expect(() => parseProject(file)).toThrow();
+  });
+
+  test('rejects duplicate attachment slots and link directions with distinct row IDs', () => {
+    const { file, data, toActuator } = sampleProject();
+    data.component_links.push({ ...toActuator, id: uuidv7() });
+    const image = { id: uuidv7(), project_id: file.project.id, slot_order: 1, filename: 'diagram.png',
+      mime_type: 'image/png' as const, data: 'iVBORw0KGgo=', created_at: file.project.created_at };
+    data.project_attachments.push(image, { ...image, id: uuidv7() });
+    expect(() => parseProject(file)).toThrow(/slot 1 is used more than once/);
+    expect(() => parseProject(file)).toThrow(/already connects these components in this direction/);
+    data.project_attachments[1].slot_order = 2;
+    const reverse = data.component_links.at(-1)!;
+    [reverse.source_id, reverse.target_id] = [reverse.target_id, reverse.source_id];
+    expect(parseProject(file).tables.component_links).toContainEqual(reverse);
+  });
+
+  test.each(['safety', 'security', 'business'] as const)('rejects duplicate %s allocations for one controller and resource', (domain) => {
+    const { file, data, allocation, business, security, safety } = sampleRequirements();
+    const original = { ...allocation, domain, business_requirement_id: domain === 'business' ? business.id : null,
+      safety_requirement_id: domain === 'safety' ? safety.id : null,
+      stride_requirement_id: domain === 'security' ? security.id : null };
+    const duplicate = { ...original, id: uuidv7() };
+    data.resource_requirement_allocations = [original, duplicate];
+    expect(() => parseProject(file)).toThrow(/already allocated to this resource for this controller/);
+    duplicate.resource_id = 'memory';
+    expect(parseProject(file).tables.resource_requirement_allocations).toHaveLength(2);
   });
 
   test.each(['insulin-pump-smartphone', 'small-satellite-system', 'drone-landing-system', 'medical-ventilator'])(

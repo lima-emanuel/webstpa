@@ -42,6 +42,19 @@ export function strideLinks(data: Tables, controllerId?: string) {
   return data.component_links.filter((row) => nonHuman.has(row.source_id) && nonHuman.has(row.target_id) &&
     (eligible.has(row.source_id) || eligible.has(row.target_id)) && linkKind(data, row) === 'signal');
 }
+
+export function sharedRequirementMessage(data: Tables, requirementId: string, activeLinkId?: string) {
+  const requirement = data.stride_requirements.find((row) => row.id === requirementId);
+  if (!requirement) return;
+  const imports = data.stride_requirement_imports.filter((row) => row.stride_requirement_id === requirementId);
+  if (!imports.length) return;
+  const links = new Set([requirement.link_id, ...imports.map((row) => row.link_id)]);
+  links.delete(activeLinkId ?? '');
+  const names = data.component_links.filter((link) => links.has(link.id)).map((link) => linkLabel(data, link)).join('; ');
+  const action = activeLinkId === requirement.link_id ? 'Edits and deletion' : 'Edits';
+  return `This requirement is shared. ${action} will also affect: ${names}.`;
+}
+
 export function generateThreats(data: Tables, link: Row<'component_links'>) {
   if (!strideLinks(data).some((row) => row.id === link.id)) return [];
   const signals = linkSignals(data, link.id);

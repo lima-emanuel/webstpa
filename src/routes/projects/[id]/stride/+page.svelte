@@ -2,7 +2,7 @@
   import { uuidv7 } from 'uuidv7';
   import ControlGraph from '#lib/components/diagrams/ControlGraph.svelte';
   import { componentName, eligibleController, linkKind, linkLabel, linkSignals } from '#lib/domain/control-structure-checker.js';
-  import { allowedDfd, categoryNames, generateThreats, strideLinks } from '#lib/domain/stride-engine.js';
+  import { allowedDfd, categoryNames, generateThreats, sharedRequirementMessage, strideLinks } from '#lib/domain/stride-engine.js';
   import { nextNumber, remove, upsert } from '#lib/domain/edits.js';
   import { readable } from '#lib/domain/uca-matrix.js';
   import { priorities, type Row } from '#lib/domain/stpa-schema.js';
@@ -45,13 +45,9 @@
     const initial = row ?? suggestion;
     const owner = link;
     if (!initial || !owner) return;
-    const existingLink = row ? data.component_links.find((item) => item.id === row.link_id) : undefined;
-    const shares = row ? data.stride_requirement_imports.filter((item) => item.stride_requirement_id === row.id && item.link_id !== owner.id)
-      .flatMap((item) => data.component_links.filter((candidate) => candidate.id === item.link_id)) : [];
-    if (existingLink && existingLink.id !== owner.id) shares.unshift(existingLink);
     editor = {
       title: row ? `Edit ${row.code}` : 'Add STRIDE recommendation',
-      message: shares.length ? `This requirement is shared. Edits will also affect: ${shares.map((item) => linkLabel(data, item)).join('; ')}.` : undefined,
+      message: row ? sharedRequirementMessage(data, row.id, owner.id) : undefined,
       fields: [
         { name: 'title', label: 'Title', required: true },
         { name: 'threat', label: 'Threat description', kind: 'textarea', required: true },

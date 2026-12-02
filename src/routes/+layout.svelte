@@ -55,28 +55,25 @@
   function dragOver(event: DragEvent) {
     if (!event.dataTransfer?.types.includes('Files')) return;
     event.preventDefault();
-    if (workspace.status === 'ready') dragging = true;
+    if (workspace.status === 'ready' && !workspace.restoring) dragging = true;
   }
   function drop(event: DragEvent) {
     if (!event.dataTransfer?.types.includes('Files')) return;
     event.preventDefault();
     dragging = false;
     const file = event.dataTransfer.files[0];
-    if (file && workspace.status === 'ready') workspace.run(() => workspace.open(file));
+    if (file && workspace.status === 'ready' && !workspace.restoring) workspace.run(() => workspace.open(file));
   }
   function open() {
     workspace.run(async () => workspace.open(await chooseProjectFile()));
   }
   async function restoreWorkspace() {
-    if (!restore || busy) return;
+    if (!restore || busy || workspace.writing || workspace.savingFile) return;
     busy = true;
     try {
       if (restore.size > 128 * 1024 * 1024) throw new Error('This backup exceeds 128 MiB.');
       const bytes = new Uint8Array(await restore.arrayBuffer());
-      await workspace.connection.run((api) => api.restore(bytes));
-      workspace.clearSelection();
-      await workspace.refresh();
-      await goto(resolve('/'));
+      await workspace.restore(bytes);
       panel = undefined;
       restore = undefined;
       workspace.notice = 'Workspace restored.';
@@ -108,7 +105,7 @@
     <div class="side-group">
       <span class="side-label">Workspace</span>
       <a href={resolve('/')} class:active={page.route.id === '/'} aria-current={page.route.id === '/' ? 'page' : undefined}><Icon name="workspace" />Projects</a>
-      <button onclick={open} disabled={workspace.status !== 'ready'}><Icon name="folder" />Open project</button>
+      <button onclick={open} disabled={workspace.status !== 'ready' || workspace.restoring}><Icon name="folder" />Open project</button>
       <button onclick={() => { panel = 'storage'; restore = undefined; }} disabled={workspace.status !== 'ready'}><Icon name="disk" />Workspace backup</button>
     </div>
     <div class="side-group">
@@ -127,10 +124,10 @@
             <Icon name="search" size={18} />
           </button>
           <span class="pill" class:attention={workspace.dirty} title="Status of the portable .stpa file">{workspace.dirty ? 'Not saved to file' : 'File up to date'}</span>
-          <button class="secondary compact" disabled={workspace.savingFile || workspace.writing} onclick={() => workspace.run(() => workspace.save())}>
+          <button class="secondary compact" disabled={workspace.savingFile || workspace.writing || workspace.restoring} onclick={() => workspace.run(() => workspace.save())}>
             <Icon name="download" size={15} /> Save
           </button>
-          <button class="text-button" disabled={workspace.savingFile || workspace.writing} onclick={() => workspace.run(() => workspace.save(true))}>Save As</button>
+          <button class="text-button" disabled={workspace.savingFile || workspace.writing || workspace.restoring} onclick={() => workspace.run(() => workspace.save(true))}>Save As</button>
         {:else}
           <span class="pill"><span class="status-dot" class:online={workspace.status === 'ready'}></span>{workspace.status === 'ready' ? offlineReady ? 'Offline ready' : 'Local workspace' : 'Local storage'}</span>
         {/if}
@@ -147,7 +144,7 @@
       {/if}
       {#if availableUpdate}
         <div class="callout toast"><span>Update available.</span>
-          <button class="secondary" disabled={workspace.writing || workspace.savingFile} onclick={() => workspace.run(async () => applyUpdate?.())}>Reload</button>
+          <button class="secondary" disabled={workspace.writing || workspace.savingFile || workspace.restoring} onclick={() => workspace.run(async () => applyUpdate?.())}>Reload</button>
         </div>
       {/if}
       {#if workspace.status === 'ready'}
@@ -207,6 +204,6 @@
       <button class="secondary" disabled={busy} onclick={() => workspace.run(async () => { restore = await chooseBackup(); })}>Choose Backup</button>
     </div>
     {#if restore}<p class="callout error">Replace the local workspace with <strong>{restore.name}</strong>?</p>
-      <button class="danger" disabled={busy} onclick={() => workspace.run(restoreWorkspace)}>Replace Workspace</button>{/if}
+      <button class="danger" disabled={busy || workspace.writing || workspace.savingFile || workspace.restoring} onclick={() => workspace.run(restoreWorkspace)}>Replace Workspace</button>{/if}
   </Modal>
 {/if}
