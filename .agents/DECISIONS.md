@@ -79,3 +79,11 @@
 **Decision:** Pass an optional locale to the pure analysis functions and use typed catalogs for display labels and templates. Keep structural pattern classification and eligibility logic independent of locale.
 
 **Rationale:** An analyst can switch languages without mutating a project or introducing a runtime dependency. Translating persisted free text would be lossy; only newly adopted suggestions are saved in the language in which they were generated.
+
+## 2026-12-09 17:07 BRT — Translate failures at the workspace boundary
+
+**Context:** SQLite, the worker, and portable validation are shared with English callers and may return diagnostics across Comlink.
+
+**Decision:** Keep those APIs' English diagnostics and map known errors at the presentation boundary. Retain the original workspace failure and store success notices by key so active notices react to language changes. Keep portable field identifiers and unrecognized diagnostics intact.
+
+**Rationale:** This preserves existing validation, SQL behavior, and support information without globally changing Zod's locale or reconfiguring the worker. Copy names receive the selected suffix while keeping the schema's 500-character limit.

@@ -72,6 +72,37 @@ export interface DomainMessages {
 }
 
 export interface Messages {
+  errors: {
+    row: (number: string) => string;
+    project: string;
+    slotUsed: (slot: string) => string;
+    invalidType: (expected: string, received: string) => string;
+    invalidValue: (value: string) => string;
+    invalidOption: (options: string) => string;
+    tooBig: (limit: string) => string;
+    tooSmall: (limit: string) => string;
+    unrecognized: (keys: string) => string;
+  };
+  workspace: {
+    copySuffix: string;
+    saved: string;
+    copied: string;
+    opened: string;
+    restored: string;
+    projectFile: string;
+    backupFile: string;
+    backupFilename: string;
+    restorePending: string;
+    openFirst: string;
+    notFound: string;
+    filePending: string;
+    editPending: string;
+    wrongExtension: string;
+    fileTooLarge: string;
+    invalidJson: string;
+    exportTooLarge: string;
+    noWritePermission: string;
+  };
   enums: EnumMessages;
   domain: DomainMessages;
 }

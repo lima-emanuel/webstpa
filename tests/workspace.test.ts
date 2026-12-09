@@ -5,7 +5,8 @@ import { sampleProject } from './test-data';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
-vi.mock('../src/lib/domain/file-io', () => ({
+vi.mock(import('../src/lib/domain/file-io'), async (importOriginal) => ({
+  ...await importOriginal(),
   forgetFileLink: vi.fn().mockResolvedValue(undefined),
   writeProjectFile: vi.fn(),
   rememberFileLink: vi.fn().mockResolvedValue(undefined)
@@ -71,4 +72,25 @@ test('a file save blocks restore, and a rejected backup preserves selection and 
   expect(workspace.current).toBe(file);
   expect(workspace.link).toEqual({ savedRevision: file.project.updated_at });
   expect(workspace.restoring).toBe(false);
+});
+
+test('localizes workspace notices, worker errors, and rejected operations', async () => {
+  let locale: 'pt-BR' | 'en' = 'pt-BR';
+  const { file, workspace: fixture } = workspaceFixture();
+  const workspace = new Workspace(() => locale);
+  workspace.status = 'ready';
+  workspace.current = file;
+  workspace.connection = fixture.connection;
+  vi.mocked(writeProjectFile).mockResolvedValueOnce({ savedRevision: file.project.updated_at });
+
+  await workspace.save();
+  expect(workspace.notice).toBe('Arquivo do projeto salvo.');
+  expect(writeProjectFile).toHaveBeenLastCalledWith(file, undefined, 'pt-BR');
+  workspace.report(new Error('This tab does not own the local workspace.'));
+  expect(workspace.error).toBe('Esta aba não tem acesso exclusivo à área de trabalho local.');
+  await expect(workspace.edit(() => {}, '')).rejects.toThrow('Abra um projeto primeiro.');
+
+  locale = 'en';
+  expect(workspace.notice).toBe('Project file saved.');
+  expect(workspace.error).toBe('This tab does not own the local workspace.');
 });

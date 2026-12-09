@@ -46,3 +46,10 @@
 - Added Portuguese coverage for all seven UCA types, all 14 causal patterns, six STRIDE categories, and sanity checks in `tests/domain.test.ts`. Existing English callers and portable fixtures remain unchanged.
 - Verification: `npm run check` found zero errors and warnings; all 58 unit tests pass. The first new UCA assertion expected conditional wording for a fixture that had no conditions; the test now exercises a real condition. No failing checks remain.
 - Next: localize workspace/file and validation boundaries, then wire preference controllers, shell, routes, reports, and themes. Remove legacy display helpers once their UI callers migrate.
+
+## 2026-12-09 17:07 BRT — Workspace, file, and validation messages
+
+- Updated the workspace, file I/O, and worker/client modules for localized notices, validation feedback, file picker labels, download fallback names, and duplicate import suffixes; updated the root layout's toast dismissal and restore handling accordingly.
+- Extended the catalogs and added locale detection, catalog parity, worker/SQLite/OPFS and portable validation coverage in `tests/i18n.test.ts`, plus localized notice and rejection coverage in `tests/workspace.test.ts`.
+- Verification: `npm run check` found zero errors and warnings; all 85 unit tests pass. The first pass identified an intentionally identical technical term in the catalogs and a missing mock for the tested error path; both were corrected. No failing checks remain.
+- Next: wire the preference controllers and localized header, then finish the shared components, analysis routes, report exports, and the three-browser matrix. The matching Ubuntu Playwright image is available locally.

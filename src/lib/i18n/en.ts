@@ -4,6 +4,37 @@ const maintenance = (subject: string) => `Verify ${subject} remains reliable and
 const review = (subject: string) => `Review and test ${subject} after a change to the system.`;
 
 export const en: Messages = {
+  errors: {
+    row: (number) => `row ${number}`,
+    project: "Project",
+    slotUsed: (slot) => `Diagram attachment slot ${slot} is used more than once`,
+    invalidType: (expected, received) => `Invalid input: expected ${expected}, received ${received}`,
+    invalidValue: (value) => `Invalid input: expected ${value}`,
+    invalidOption: (options) => `Invalid option: expected one of ${options}`,
+    tooBig: (limit) => `Value exceeds the maximum of ${limit}`,
+    tooSmall: (limit) => `Value is below the minimum of ${limit}`,
+    unrecognized: (keys) => `Unrecognized fields: ${keys}`
+  },
+  workspace: {
+    copySuffix: " (copy)",
+    saved: "Project file saved.",
+    copied: "Project imported as a copy.",
+    opened: "Project opened.",
+    restored: "Workspace restored.",
+    projectFile: "WebSTPA project",
+    backupFile: "WebSTPA workspace",
+    backupFilename: "webstpa-workspace.sqlite",
+    restorePending: "Wait for the workspace restore to finish.",
+    openFirst: "Open a project first.",
+    notFound: "Project not found.",
+    filePending: "Wait for the current file operation to finish.",
+    editPending: "The latest edit is still being saved locally. Try again in a moment.",
+    wrongExtension: "Choose a .stpa project file.",
+    fileTooLarge: "The project file exceeds 32 MiB.",
+    invalidJson: "This project file does not contain valid JSON. Choose an intact .stpa file.",
+    exportTooLarge: "This project exceeds the .stpa limit. Use a workspace backup instead.",
+    noWritePermission: "Write permission was not granted. Use Save As to choose another file."
+  },
   enums: {
     ucaType: {
       provided_in_wrong_order: 'Provided in wrong order', provided_too_early: 'Provided too early',

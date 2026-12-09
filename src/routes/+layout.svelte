@@ -76,7 +76,6 @@
       await workspace.restore(bytes);
       panel = undefined;
       restore = undefined;
-      workspace.notice = 'Workspace restored.';
     } finally {
       busy = false;
     }
@@ -136,11 +135,11 @@
     <main id="main" class="main-content">
       {#if workspace.error && !workspace.duplicate && panel !== 'storage'}
         <div class="callout error toast" role="alert"><span>{workspace.error}</span>
-          <button class="icon-button" aria-label="Dismiss error" onclick={() => workspace.error = ''}><Icon name="close" size={16} /></button></div>
+          <button class="icon-button" aria-label="Dismiss error" onclick={() => workspace.dismissError()}><Icon name="close" size={16} /></button></div>
       {/if}
       {#if workspace.notice}
         <div class="callout toast" role="status"><span>{workspace.notice}</span>
-          <button class="icon-button" aria-label="Dismiss message" onclick={() => workspace.notice = ''}><Icon name="close" size={16} /></button></div>
+          <button class="icon-button" aria-label="Dismiss message" onclick={() => workspace.dismissNotice()}><Icon name="close" size={16} /></button></div>
       {/if}
       {#if availableUpdate}
         <div class="callout toast"><span>Update available.</span>

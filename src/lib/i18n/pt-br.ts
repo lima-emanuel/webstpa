@@ -4,6 +4,37 @@ const maintenance = (subject: string) => `Verifique se ${subject} continua confi
 const review = (subject: string) => `Revise e teste ${subject} após alterações no sistema.`;
 
 export const ptBr: Messages = {
+  errors: {
+    row: (number) => `linha ${number}`,
+    project: "Projeto",
+    slotUsed: (slot) => `A posição ${slot} dos diagramas anexos é usada mais de uma vez`,
+    invalidType: (expected, received) => `Entrada inválida: esperava ${expected}, recebeu ${received}`,
+    invalidValue: (value) => `Entrada inválida: valor esperado: ${value}`,
+    invalidOption: (options) => `Opção inválida: selecione um destes valores: ${options}`,
+    tooBig: (limit) => `Valor acima do limite máximo de ${limit}`,
+    tooSmall: (limit) => `Valor abaixo do limite mínimo de ${limit}`,
+    unrecognized: (keys) => `Campos não reconhecidos: ${keys}`
+  },
+  workspace: {
+    copySuffix: " (cópia)",
+    saved: "Arquivo do projeto salvo.",
+    copied: "Projeto importado como cópia.",
+    opened: "Projeto aberto.",
+    restored: "Área de trabalho restaurada.",
+    projectFile: "Projeto WebSTPA",
+    backupFile: "Área de trabalho do WebSTPA",
+    backupFilename: "webstpa-area-de-trabalho.sqlite",
+    restorePending: "Aguarde a restauração da área de trabalho.",
+    openFirst: "Abra um projeto primeiro.",
+    notFound: "Projeto não encontrado.",
+    filePending: "Aguarde a conclusão da operação com arquivos.",
+    editPending: "A última alteração ainda está sendo salva neste dispositivo. Tente novamente em instantes.",
+    wrongExtension: "Selecione um arquivo de projeto .stpa.",
+    fileTooLarge: "O arquivo do projeto excede 32 MiB.",
+    invalidJson: "Este arquivo de projeto não contém JSON válido. Selecione um arquivo .stpa íntegro.",
+    exportTooLarge: "Este projeto excede o limite do formato .stpa. Use um backup da área de trabalho.",
+    noWritePermission: "A permissão de gravação não foi concedida. Use Salvar como para escolher outro arquivo."
+  },
   enums: {
     ucaType: {
       provided_in_wrong_order: 'Fornecida na ordem incorreta', provided_too_early: 'Fornecida cedo demais',
@@ -181,3 +212,50 @@ export const ptBr: Messages = {
     }
   }
 };
+
+export const errorMessages: ReadonlyMap<string, string> = new Map([
+  ["Persistent browser storage and tab locking are required. Try a regular browser window.", "O armazenamento persistente e o bloqueio entre abas são necessários. Tente usar uma janela normal do navegador."],
+  ["The database worker could not start.", "Não foi possível iniciar o processo do banco de dados."],
+  ["The database worker did not respond.", "O processo do banco de dados não respondeu."],
+  ["Unable to open persistent storage.", "Não foi possível abrir o armazenamento persistente."],
+  ["Unable to lock persistent storage.", "Não foi possível bloquear o armazenamento persistente para uso exclusivo."],
+  ["This tab does not own the local workspace.", "Esta aba não tem acesso exclusivo à área de trabalho local."],
+  ["The workspace could not be handed off.", "Não foi possível transferir o acesso à área de trabalho."],
+  ["The local workspace is closed.", "A área de trabalho local está fechada."],
+  ["Project not found.", ptBr.workspace.notFound],
+  ["This workspace was created by an unsupported WebSTPA version.", "Esta área de trabalho foi criada por uma versão incompatível do WebSTPA."],
+  ["Invalid SQLite backup size.", "O backup SQLite tem um tamanho inválido."],
+  ["This file is not a SQLite workspace backup.", "Este arquivo não é um backup SQLite da área de trabalho."],
+  ["This is not a compatible WebSTPA workspace backup.", "Este backup não é compatível com a área de trabalho do WebSTPA."],
+  ["The project changed in another operation. Reopen it to edit the current version.", "Outra operação alterou o projeto. Abra-o novamente para editar a versão atual."],
+  ["Choose an internal controller and one of its control actions.", "Selecione um controlador interno e uma das ações de controle dele."],
+  ["Missing required OPFS APIs.", "O navegador não oferece as APIs de OPFS necessárias."],
+  ["No available handles to import to.", "O armazenamento local não tem espaço disponível para importar o arquivo."],
+  ["The local OPFS API is too old for opfs-sahpool: it has an async FileSystemSyncAccessHandle.close() method.", "A API de armazenamento local (OPFS) do navegador está desatualizada."],
+  ["Choose a .stpa project file.", ptBr.workspace.wrongExtension],
+  ["The project file exceeds 32 MiB.", ptBr.workspace.fileTooLarge],
+  ["This project file does not contain valid JSON. Choose an intact .stpa file.", ptBr.workspace.invalidJson],
+  ["This project exceeds the .stpa limit. Use a workspace backup instead.", ptBr.workspace.exportTooLarge],
+  ["Write permission was not granted. Use Save As to choose another file.", ptBr.workspace.noWritePermission],
+  ["Name is required", "Informe o nome"],
+  ["Invalid JSON field", "Campo JSON inválido"],
+  ["Attachment is larger than 2 MiB", "O anexo excede 2 MiB"],
+  ["Duplicate identity", "Identificador duplicado"],
+  ["Wrong project", "Projeto incorreto"],
+  ["Reference must exist inside this project", "A referência deve existir neste projeto"],
+  ["Component hierarchy contains a cycle", "A hierarquia de componentes contém um ciclo"],
+  ["Value belongs to a different variable", "O valor pertence a outra variável"],
+  ["Action belongs to a different controller", "A ação pertence a outro controlador"],
+  ["Rules must be hazardous", "As regras devem representar ações perigosas"],
+  ["Allocation must reference exactly one requirement of its domain", "A alocação deve referenciar exatamente um requisito do próprio domínio"],
+  ["This requirement is already allocated to this resource for this controller", "Esse requisito já está alocado a esse recurso para este controlador"],
+  ["Interaction must reference a requirement of the selected domain", "A interação deve referenciar um requisito do domínio selecionado"],
+  ["Choose two distinct requirements", "Selecione dois requisitos diferentes"],
+  ["A link already connects these components in this direction", "Já existe uma conexão entre esses componentes nessa direção"],
+  ["Image does not match its declared type", "A imagem não corresponde ao formato declarado"],
+  ["Invalid input", "Entrada inválida"],
+  ["Invalid UUID", "UUID inválido"],
+  ["Invalid ISO datetime", "Data e hora ISO inválidas"],
+  ["Invalid base64-encoded string", "Texto codificado em Base64 inválido"],
+  ["Invalid number: must be a multiple of 1", "O valor deve ser um número inteiro"],
+]);

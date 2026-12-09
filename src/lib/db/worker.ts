@@ -55,10 +55,13 @@ const api = {
   },
   save: (snapshot: StpaFile, expectedUpdatedAt: string) => saveProject(db(), snapshot, expectedUpdatedAt),
   remove: (id: string) => deleteProject(db(), id),
-  async importProject(input: unknown, mode: 'new' | 'overwrite' | 'copy') {
+  async importProject(input: unknown, mode: 'new' | 'overwrite' | 'copy', copySuffix = ' (copy)') {
     const incoming = parseProject(input);
     const file = mode === 'copy' ? await copyProject(incoming) : incoming;
-    if (mode === 'copy') file.project.name = `${file.project.name.slice(0, 493)} (copy)`;
+    if (mode === 'copy') {
+      const suffix = copySuffix.slice(0, 499);
+      file.project.name = file.project.name.slice(0, 500 - suffix.length) + suffix;
+    }
     return db().transaction((connection) => {
       if (mode === 'overwrite') {
         const previous = connection.selectValue('SELECT updated_at FROM projects WHERE id = ?', [file.project.id]);

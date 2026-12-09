@@ -19,7 +19,7 @@ export class WorkspaceConnection {
   private readonly id = tabId();
   private readonly lock: string;
 
-  constructor(private readonly scope: string, private notify: (status: WorkspaceStatus, message?: string) => void) {
+  constructor(private readonly scope: string, private notify: (status: WorkspaceStatus, message?: string | Error) => void) {
     this.lock = `webstpa-opfs:${scope}`;
     if ('BroadcastChannel' in window) {
       this.channel = new BroadcastChannel(`webstpa-db-lock:${this.scope}`);
@@ -79,7 +79,7 @@ export class WorkspaceConnection {
       } catch (error) {
         if (error instanceof Error &&
             (error.name === 'NoModificationAllowedError' || error.message.includes('NoModificationAllowedError'))) this.notify('busy');
-        else this.notify('unavailable', error instanceof Error ? error.message : 'Unable to open persistent storage.');
+        else this.notify('unavailable', error instanceof Error ? error : 'Unable to open persistent storage.');
         result(false);
       } finally {
         this.terminate();
@@ -87,7 +87,7 @@ export class WorkspaceConnection {
     }).catch((error: unknown) => {
       clearTimeout(timeout);
       if (waiting?.signal.aborted) this.notify('busy');
-      else this.notify('unavailable', error instanceof Error ? error.message : 'Unable to lock persistent storage.');
+      else this.notify('unavailable', error instanceof Error ? error : 'Unable to lock persistent storage.');
       result(false);
     });
     this.lease = lease;

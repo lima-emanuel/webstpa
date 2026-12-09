@@ -5,6 +5,8 @@ import { uuidv7 } from 'uuidv7';
 import { WorkspaceConnection, type WorkspaceStatus } from './db/client';
 import { forgetFileLink, getFileLink, isCanceled, readProjectFile, rememberFileLink, workspaceScope, writeProjectFile, type FileLink } from './domain/file-io';
 import { type Project, type StpaFile } from './domain/stpa-schema';
+import { getMessages, localizeError } from './i18n/catalog';
+import type { Locale } from './i18n/types';
 import type { FileWithHandle } from 'browser-fs-access';
 
 type ProjectInput = { name: string; description: string };
@@ -17,9 +19,9 @@ export function projectPath(id: string) {
 
 export class Workspace {
   status = $state<WorkspaceStatus>('starting');
-  storageMessage = $state('');
-  error = $state('');
-  notice = $state('');
+  private storageFailure = $state.raw<string | Error>('');
+  private failure = $state.raw<unknown>('');
+  private noticeKey = $state<'saved' | 'copied' | 'opened' | 'restored'>();
   list = $state.raw<Project[]>([]);
   current = $state.raw<StpaFile>();
   link = $state.raw<FileLink>();
@@ -35,10 +37,20 @@ export class Workspace {
 
   dirty = $derived(Boolean(this.current && this.current.project.updated_at !== this.link?.savedRevision));
 
+  constructor(private readonly getLocale: () => Locale = () => 'en') {}
+
+  private get messages() { return getMessages(this.getLocale()).workspace; }
+  get storageMessage() { return localizeError(this.storageFailure, this.getLocale()); }
+  get error() { return localizeError(this.failure, this.getLocale()); }
+  get notice() { return this.noticeKey ? this.messages[this.noticeKey] : ''; }
+
+  dismissError() { this.failure = ''; }
+  dismissNotice() { this.noticeKey = undefined; }
+
   start() {
     this.connection = new WorkspaceConnection(workspaceScope(), (status, message) => {
       this.status = status;
-      this.storageMessage = message ?? '';
+      this.storageFailure = message ?? '';
       if (status === 'ready') {
         this.run(() => this.refresh());
         void this.drainLaunches();
@@ -53,11 +65,11 @@ export class Workspace {
   }
 
   run(operation: () => Promise<unknown>) {
-    this.error = '';
+    this.dismissError();
     void operation().catch((error: unknown) => this.report(error));
   }
   report(error: unknown) {
-    if (!isCanceled(error)) this.error = error instanceof Error ? error.message : String(error);
+    if (!isCanceled(error)) this.failure = error;
   }
 
   async refresh() {
@@ -112,15 +124,15 @@ export class Workspace {
   }
 
   private changeWorkspace<T>(operation: () => Promise<T>) {
-    if (this.restoring) return Promise.reject(new Error('Wait for the workspace restore to finish.'));
+    if (this.restoring) return Promise.reject(new Error(this.messages.restorePending));
     return this.enqueue(operation);
   }
 
   edit(transform: (snapshot: StpaFile) => void, id = this.current?.project.id) {
     return this.changeWorkspace(async () => {
-      if (!id) throw new Error('Open a project first.');
+      if (!id) throw new Error(this.messages.openFirst);
       const active = this.current?.project.id === id ? this.current : await this.connection.run((api) => api.get(id));
-      if (!active) throw new Error('Project not found.');
+      if (!active) throw new Error(this.messages.notFound);
       const snapshot = structuredClone(active);
       transform(snapshot);
       this.writing = true;
@@ -135,7 +147,7 @@ export class Workspace {
   }
 
   async restore(bytes: Uint8Array) {
-    if (this.restoring || this.savingFile) throw new Error('Wait for the current file operation to finish.');
+    if (this.restoring || this.savingFile) throw new Error(this.messages.filePending);
     this.restoring = true;
     try {
       await this.enqueue(async () => {
@@ -151,6 +163,7 @@ export class Workspace {
           this.list = restored;
         });
         await goto(resolve('/'));
+        this.noticeKey = 'restored';
       });
     } finally {
       this.restoring = false;
@@ -161,15 +174,15 @@ export class Workspace {
   async save(as = false) {
     const current = this.current;
     if (!current || this.savingFile || this.status !== 'ready') return;
-    if (this.restoring) throw new Error('Wait for the workspace restore to finish.');
-    if (this.writing) throw new Error('The latest edit is still being saved locally. Try again in a moment.');
+    if (this.restoring) throw new Error(this.messages.restorePending);
+    if (this.writing) throw new Error(this.messages.editPending);
     this.savingFile = true;
     try {
-      const link = await writeProjectFile(current, as ? undefined : this.link?.handle);
+      const link = await writeProjectFile(current, as ? undefined : this.link?.handle, this.getLocale());
       // Persist the link only while this tab still owns the workspace.
       await this.connection.run(() => rememberFileLink(current.project.id, link));
       if (this.current?.project.id === current.project.id) this.link = link;
-      this.notice = 'Project file saved.';
+      this.noticeKey = 'saved';
     } finally {
       this.savingFile = false;
     }
@@ -177,7 +190,7 @@ export class Workspace {
 
   open(file: FileWithHandle) {
     return this.changeWorkspace(async () => this.prepareImport({
-      snapshot: await readProjectFile(file), handle: file.handle, fromFile: true
+      snapshot: await readProjectFile(file, this.getLocale()), handle: file.handle, fromFile: true
     }));
   }
 
@@ -222,7 +235,7 @@ export class Workspace {
 
   private async finishImport({ snapshot, handle, fromFile }: Duplicate, mode: 'new' | 'overwrite' | 'copy') {
     const record = await this.connection.run(async (api) => {
-      const imported = await api.importProject(snapshot, mode);
+      const imported = await api.importProject(snapshot, mode, this.messages.copySuffix);
       if (mode !== 'copy' && fromFile) await rememberFileLink(imported.id, { handle, savedRevision: imported.updated_at });
       else if (mode === 'overwrite') await forgetFileLink(imported.id);
       return imported;
@@ -233,12 +246,12 @@ export class Workspace {
     }
     await this.refresh();
     await goto(projectPath(record.id));
-    this.notice = mode === 'copy' ? 'Project imported as a copy.' : 'Project opened.';
+    this.noticeKey = mode === 'copy' ? 'copied' : 'opened';
   }
 }
 
-export function provideWorkspace() {
-  return setContext(contextKey, new Workspace());
+export function provideWorkspace(getLocale?: () => Locale) {
+  return setContext(contextKey, new Workspace(getLocale));
 }
 export function useWorkspace() {
   return getContext<Workspace>(contextKey);
