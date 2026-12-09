@@ -26,7 +26,7 @@
   let priority = $state('');
   let query = $state('');
   let visible = $state({ cause: true, mechanism: true, performance: true, allocation: true });
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   let inline = $state('');
   let inlineFields = $state({ text: '', cause: '', mechanism: '', performance: '' });
   let inlineBusy = $state(false);
@@ -45,7 +45,7 @@
     const details = requirementDetails(data, domain, requirementId);
     if (!details) return;
     const resourceId = resource;
-    editor = {
+    editor = () => ({
       title: existing ? m.editAllocationTitle : m.allocateCode(details.code),
       message: `${componentName(data, owner, i18n.locale)} · ${i18n.m.enums.resource[resourceId]}`,
       fields: [{ name: 'requirement', label: m.allocationRequirement, kind: 'textarea', required: true }],
@@ -65,7 +65,7 @@
         });
       }),
       remove: existing ? () => workspace.edit(({ tables }) => remove(tables, 'resource_requirement_allocations', existing)) : undefined
-    };
+    });
   }
   function beginInline(domain: Domain, id: string) {
     const details = requirementDetails(data, domain, id);
@@ -96,7 +96,7 @@
     const owner = controller?.id;
     const resourceId = resource;
     if (!owner) return;
-    editor = {
+    editor = () => ({
       title: existing ? i18n.m.common.editRecord(existing.code) : m.consolidatedTitle,
       fields: [{ name: 'requirement', label: m.consolidatedRequirement, kind: 'textarea', required: true }],
       initial: { requirement: existing?.requirement ?? '' },
@@ -107,7 +107,7 @@
           controller_id: owner, resource_id: resourceId, code: existing?.code ?? `RQ-${nextNumber(tables.consolidated_resource_requirements, 'RQ')}`, requirement });
       }),
       remove: existing ? () => workspace.edit(({ tables }) => remove(tables, 'consolidated_resource_requirements', existing)) : undefined
-    };
+    });
   }
   const interactionOptions = $derived([
     ...allocations.map((row) => requirementDetails(data, row.domain, row[allocationRefs[row.domain]]!)),
@@ -131,7 +131,7 @@
       if (!id || !Object.hasOwn(requirementTables, domain)) throw new Error(m.chooseAllocated);
       return [domain as RequirementDomain, id] as const;
     }
-    editor = {
+    editor = () => ({
       title: existing ? m.editInteraction : m.interactionTitle,
       fields: [
         { name: 'a', label: m.first, kind: 'select', options: selected },
@@ -156,7 +156,7 @@
           rationale: value(fields, 'rationale'), resolution_notes: value(fields, 'resolution') });
       }),
       remove: existing ? () => workspace.edit(({ tables }) => remove(tables, 'requirement_interactions', existing)) : undefined
-    };
+    });
   }
 </script>
 

@@ -19,7 +19,7 @@
   const rows = $derived(data.loss_scenario_requirements.filter((row) => row.uca_id === current?.id));
   const suggestions = $derived(current ? generateScenarios(data, current, i18n.locale) : []);
   type Suggestion = (typeof suggestions)[number];
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   let showSuggestions = $state(false);
 
   function adopt(uca: Row<'ucas'>, suggestion?: Suggestion, row?: Row<'loss_scenario_requirements'>, fields?: Record<string, string>) {
@@ -46,14 +46,15 @@
   }
   function edit(uca: Row<'ucas'>, row?: Row<'loss_scenario_requirements'>, suggestion?: Suggestion) {
     const initial = row ?? suggestion;
-    const components = [{ value: '', label: i18n.m.domain.sanity.unspecified }, ...options(data.components, (item) => item.name)];
-    editor = {
+    const componentOptions = options(data.components, (item) => item.name);
+    const components = () => [{ value: '', label: i18n.m.domain.sanity.unspecified }, ...componentOptions];
+    editor = () => ({
       title: row ? i18n.m.common.editRecord(row.code) : m.newEditor,
       fields: [
         { name: 'category', label: m.category, kind: 'select', options: choices(scenarioCategories, (category) => i18n.m.enums.scenarioCategory[category]) },
-        { name: 'causal', label: m.component, kind: 'select', options: components },
-        { name: 'source', label: i18n.m.step2.source, kind: 'select', options: components },
-        { name: 'target', label: i18n.m.step2.target, kind: 'select', options: components },
+        { name: 'causal', label: m.component, kind: 'select', options: components() },
+        { name: 'source', label: i18n.m.step2.source, kind: 'select', options: components() },
+        { name: 'target', label: i18n.m.step2.target, kind: 'select', options: components() },
         { name: 'cause', label: m.cause, kind: 'textarea', required: true },
         { name: 'recommendation', label: i18n.m.common.recommendation, kind: 'textarea', required: true },
         { name: 'mechanism', label: i18n.m.common.mechanism, kind: 'textarea' },
@@ -65,7 +66,7 @@
         cause: initial?.cause ?? '', recommendation: initial?.recommendation ?? '', mechanism: row?.mechanism ?? '', performance: row?.performance_req ?? '' },
       save: (fields) => adopt(uca, suggestion, row, Object.fromEntries(Object.keys(fields).map((key) => [key, value(fields, key)]))),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'loss_scenario_requirements', row)) : undefined
-    };
+    });
   }
 </script>
 

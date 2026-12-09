@@ -25,7 +25,7 @@
   let page = $state(0);
   let matrix = $state.raw<ReturnType<typeof computeMatrix>>();
   let loading = $state(false);
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   const constraintCodes = $derived(controllerConstraintCodes(data));
   const marks = $derived(data.ucas.filter((row) => row.control_action_id === actionId && row.controller_id === controllerId));
   const contexts = $derived(markContexts(data));
@@ -60,78 +60,81 @@
     const currentAction = actionId;
     const position = cell ?? (existing ? contexts.get(existing.id) ?? {} : {});
     const rescope = origin === 'cell' && Boolean(existing) && !isCompleteContext(variables, position);
-    const variableFields: Field[] = variables.map((variable) => ({
-      name: variable.id, label: variable.name, kind: 'select',
-      options: [{ value: '', label: rescope ? m.chooseValue : i18n.m.common.any }, ...options(variable.values, (item) => item.value)]
-    }));
-    const fields: Field[] = [
-      ...(origin === 'rule' ? [
-        { name: 'type', label: m.ucaType, kind: 'select' as const, options: choices(ucaTypes, (type) => i18n.m.enums.ucaType[type]) },
-        ...variableFields
-      ] : [{
-        name: 'hazardous', label: m.markCellAs, kind: 'select' as const,
-        options: [{ value: '1', label: m.hazardous }, { value: '0', label: m.notHazardous }]
-      }, ...(rescope ? variableFields : [])]),
-      { name: 'hazards', label: m.hazards, kind: 'multi',
-        options: options(data.hazards, (item) => `${item.code} — ${item.description}`) },
-      { name: 'description', label: m.notes, kind: 'textarea' },
-      { name: 'override', label: m.override, kind: 'textarea' }
-    ];
-    const initial: Values = {
-      ...(rescope ? validContextFilters(variables, position) : position),
-      type: existing?.uca_type ?? type ?? ucaTypes[0], hazardous: String(existing?.is_hazardous ?? 1),
-      hazards: data.uca_hazards.filter((row) => row.uca_id === existing?.id).map((row) => row.hazard_id),
-      description: existing?.description ?? '', override: existing?.safety_constraint_override ?? ''
-    };
-    editor = {
-      title: rescope ? m.rescope(existing!.code) : existing ? i18n.m.common.editRecord(existing.code) : origin === 'rule' ? m.addEditor : m.markEditor,
-      message: rescope ? m.rescopeHint :
-        origin === 'cell' ? `${i18n.m.enums.ucaType[type ?? existing!.uca_type]} · ${contextPhrase(Object.entries(position).map(([variable_id, value_id]) =>
-        ({ uca_id: '', variable_id, value_id })), data, i18n.locale)}` : m.anyHint,
-      fields, initial,
-      save: (fields) => workspace.edit(({ tables, project }) => {
-        if (existing && !tables.ucas.some((row) => row.id === existing.id)) throw new Error(m.markMissing);
-        const is_hazardous = origin === 'rule' || value(fields, 'hazardous') === '1' ? 1 : 0;
-        const uca_type = (origin === 'rule' ? value(fields, 'type') : type ?? existing?.uca_type) as UcaType;
-        const hazards = is_hazardous ? selected(fields, 'hazards') : [];
-        if (is_hazardous && !hazards.length) throw new Error(m.linkHazard);
-        if (existing?.is_hazardous && !is_hazardous && tables.loss_scenario_requirements.some((row) => row.uca_id === existing.id)) {
-          throw new Error(m.removeScenarios);
-        }
-        let context = position;
-        if (origin === 'rule' || rescope) {
-          const selectedContext = Object.fromEntries(variableFields.map(({ name }) => [name, value(fields, name)]));
-          context = origin === 'rule' ? { ...position, ...selectedContext } : selectedContext;
-        }
-        if (origin === 'cell') {
-          if (!isCompleteContext(contextVariables(tables, currentController), context)) {
-            throw new Error(m.needCompleteContext);
+    const scopeVariables = variables;
+    editor = () => {
+      const variableFields: Field[] = scopeVariables.map((variable) => ({
+        name: variable.id, label: variable.name, kind: 'select',
+        options: [{ value: '', label: rescope ? m.chooseValue : i18n.m.common.any }, ...options(variable.values, (item) => item.value)]
+      }));
+      const fields: Field[] = [
+        ...(origin === 'rule' ? [
+          { name: 'type', label: m.ucaType, kind: 'select' as const, options: choices(ucaTypes, (type) => i18n.m.enums.ucaType[type]) },
+          ...variableFields
+        ] : [{
+          name: 'hazardous', label: m.markCellAs, kind: 'select' as const,
+          options: [{ value: '1', label: m.hazardous }, { value: '0', label: m.notHazardous }]
+        }, ...(rescope ? variableFields : [])]),
+        { name: 'hazards', label: m.hazards, kind: 'multi',
+          options: options(data.hazards, (item) => `${item.code} — ${item.description}`) },
+        { name: 'description', label: m.notes, kind: 'textarea' },
+        { name: 'override', label: m.override, kind: 'textarea' }
+      ];
+      const initial: Values = {
+        ...(rescope ? validContextFilters(scopeVariables, position) : position),
+        type: existing?.uca_type ?? type ?? ucaTypes[0], hazardous: String(existing?.is_hazardous ?? 1),
+        hazards: data.uca_hazards.filter((row) => row.uca_id === existing?.id).map((row) => row.hazard_id),
+        description: existing?.description ?? '', override: existing?.safety_constraint_override ?? ''
+      };
+      return {
+        title: rescope ? m.rescope(existing!.code) : existing ? i18n.m.common.editRecord(existing.code) : origin === 'rule' ? m.addEditor : m.markEditor,
+        message: rescope ? m.rescopeHint :
+          origin === 'cell' ? `${i18n.m.enums.ucaType[type ?? existing!.uca_type]} · ${contextPhrase(Object.entries(position).map(([variable_id, value_id]) =>
+          ({ uca_id: '', variable_id, value_id })), data, i18n.locale)}` : m.anyHint,
+        fields, initial,
+        save: (fields) => workspace.edit(({ tables, project }) => {
+          if (existing && !tables.ucas.some((row) => row.id === existing.id)) throw new Error(m.markMissing);
+          const is_hazardous = origin === 'rule' || value(fields, 'hazardous') === '1' ? 1 : 0;
+          const uca_type = (origin === 'rule' ? value(fields, 'type') : type ?? existing?.uca_type) as UcaType;
+          const hazards = is_hazardous ? selected(fields, 'hazards') : [];
+          if (is_hazardous && !hazards.length) throw new Error(m.linkHazard);
+          if (existing?.is_hazardous && !is_hazardous && tables.loss_scenario_requirements.some((row) => row.uca_id === existing.id)) {
+            throw new Error(m.removeScenarios);
           }
-          if (!existing || rescope) {
-            const currentContexts = markContexts(tables);
-            if (tables.ucas.some((row) => row.id !== existing?.id && row.origin === 'cell' &&
-                row.controller_id === currentController && row.control_action_id === currentAction && row.uca_type === uca_type &&
-                sameContext(currentContexts.get(row.id) ?? {}, context))) {
-              throw new Error(m.duplicateCell);
+          let context = position;
+          if (origin === 'rule' || rescope) {
+            const selectedContext = Object.fromEntries(variableFields.map(({ name }) => [name, value(fields, name)]));
+            context = origin === 'rule' ? { ...position, ...selectedContext } : selectedContext;
+          }
+          if (origin === 'cell') {
+            if (!isCompleteContext(contextVariables(tables, currentController), context)) {
+              throw new Error(m.needCompleteContext);
+            }
+            if (!existing || rescope) {
+              const currentContexts = markContexts(tables);
+              if (tables.ucas.some((row) => row.id !== existing?.id && row.origin === 'cell' &&
+                  row.controller_id === currentController && row.control_action_id === currentAction && row.uca_type === uca_type &&
+                  sameContext(currentContexts.get(row.id) ?? {}, context))) {
+                throw new Error(m.duplicateCell);
+              }
             }
           }
-        }
-        const prefix = !is_hazardous ? 'NH' : origin === 'rule' ? 'UCA_R' : 'UCA_C';
-        const number = nextNumber(tables.ucas, prefix);
-        const id = existing?.id ?? uuidv7();
-        upsert(tables, 'ucas', {
-          id, project_id: project.id, controller_id: currentController, control_action_id: currentAction, origin,
-          is_hazardous, uca_type, sort_order: existing?.sort_order ?? tables.ucas.reduce((max, row) => Math.max(max, row.sort_order), 0) + 1,
-          code: existing?.code.startsWith(`${prefix}-`) ? existing.code : `${prefix}-${number}`,
-          description: value(fields, 'description'), safety_constraint_override: is_hazardous ? value(fields, 'override') || null : null
-        });
-        tables.uca_context_conditions = tables.uca_context_conditions.filter((row) => row.uca_id !== id);
-        tables.uca_context_conditions.push(...Object.entries(context).filter(([, value_id]) => value_id).map(([variable_id, value_id]) =>
-          ({ uca_id: id, variable_id, value_id })));
-        tables.uca_hazards = tables.uca_hazards.filter((row) => row.uca_id !== id);
-        tables.uca_hazards.push(...hazards.map((hazard_id) => ({ uca_id: id, hazard_id })));
-      }),
-      remove: existing ? () => workspace.edit(({ tables }) => remove(tables, 'ucas', existing)) : undefined
+          const prefix = !is_hazardous ? 'NH' : origin === 'rule' ? 'UCA_R' : 'UCA_C';
+          const number = nextNumber(tables.ucas, prefix);
+          const id = existing?.id ?? uuidv7();
+          upsert(tables, 'ucas', {
+            id, project_id: project.id, controller_id: currentController, control_action_id: currentAction, origin,
+            is_hazardous, uca_type, sort_order: existing?.sort_order ?? tables.ucas.reduce((max, row) => Math.max(max, row.sort_order), 0) + 1,
+            code: existing?.code.startsWith(`${prefix}-`) ? existing.code : `${prefix}-${number}`,
+            description: value(fields, 'description'), safety_constraint_override: is_hazardous ? value(fields, 'override') || null : null
+          });
+          tables.uca_context_conditions = tables.uca_context_conditions.filter((row) => row.uca_id !== id);
+          tables.uca_context_conditions.push(...Object.entries(context).filter(([, value_id]) => value_id).map(([variable_id, value_id]) =>
+            ({ uca_id: id, variable_id, value_id })));
+          tables.uca_hazards = tables.uca_hazards.filter((row) => row.uca_id !== id);
+          tables.uca_hazards.push(...hazards.map((hazard_id) => ({ uca_id: id, hazard_id })));
+        }),
+        remove: existing ? () => workspace.edit(({ tables }) => remove(tables, 'ucas', existing)) : undefined
+      };
     };
   }
 

@@ -12,12 +12,12 @@
   const i18n = useI18n();
   const m = $derived(i18n.m.variables);
   const data = $derived(workspace.current!.tables);
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   let variableId = $state('');
   const variable = $derived(data.process_variables.find((row) => row.id === variableId));
 
   function editVariable(row?: Row<'process_variables'>) {
-    editor = {
+    editor = () => ({
       title: row ? m.editVariable : m.newVariable,
       message: row && data.uca_context_conditions.some((item) => item.variable_id === row.id)
         ? m.deleteVariable : undefined,
@@ -33,10 +33,10 @@
         variableId = id;
       }),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'process_variables', row)) : undefined
-    };
+    });
   }
   function editValue(owner: Row<'process_variables'>, row?: Row<'variable_values'>) {
-    editor = {
+    editor = () => ({
       title: row ? m.editValue : m.newValue,
       message: row && data.uca_context_conditions.some((item) => item.value_id === row.id)
         ? m.deleteValue : undefined,
@@ -50,7 +50,7 @@
           sort_order: row?.sort_order ?? Math.max(0, ...values.map((item) => item.sort_order)) + 1 });
       }),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'variable_values', row)) : undefined
-    };
+    });
   }
 </script>
 

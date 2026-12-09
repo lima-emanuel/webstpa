@@ -14,12 +14,12 @@
   const data = $derived(workspace.current!.tables);
   const controllers = $derived(data.components.filter(eligibleController));
   let scope = $state('');
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   const requirements = $derived(data.business_requirements.filter((item) => !scope || item.controller_id === scope));
 
   function edit(row?: Row<'business_requirements'>) {
     const owners = data.components.filter((item) => eligibleController(item) || item.id === row?.controller_id);
-    editor = {
+    editor = () => ({
       title: row ? i18n.m.common.editRecord(row.code) : m.newEditor,
       fields: [
         { name: 'controller', label: i18n.m.common.controller, kind: 'select', options: options(owners, (item) => item.name) },
@@ -44,7 +44,7 @@
           mechanism: value(fields, 'mechanism'), performance_req: value(fields, 'performance') });
       }),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'business_requirements', row)) : undefined
-    };
+    });
   }
 </script>
 

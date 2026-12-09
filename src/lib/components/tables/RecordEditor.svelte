@@ -1,15 +1,19 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { useI18n } from '#lib/i18n/index.svelte.js';
   import { localizeError } from '#lib/i18n/catalog.js';
   import Modal from '#lib/components/layout/Modal.svelte';
   import type { Editor, Values } from './editor';
 
-  let { editor, close }: { editor: Editor; close: () => void } = $props();
+  let { editor: buildEditor, close }: { editor: () => Editor; close: () => void } = $props();
+  const editor = $derived(buildEditor());
   const i18n = useI18n();
   const m = $derived(i18n.m.recordEditor);
   let fields = $state<Values>({});
   $effect.pre(() => {
-    fields = Object.fromEntries(editor.fields.map(({ name, kind, options }) => [name, editor.initial?.[name] ??
+    // The factory changes on opening another record. Language changes only refresh the labels.
+    const { fields: definitions, initial } = untrack(buildEditor);
+    fields = Object.fromEntries(definitions.map(({ name, kind, options }) => [name, initial?.[name] ??
       (kind === 'multi' ? [] : kind === 'checkbox' ? false : kind === 'select' ? options?.[0]?.value ?? '' : '')]));
   });
   let busy = $state(false);

@@ -111,3 +111,11 @@
 **Decision:** Build each report model in the selected locale and apply light styling to the report diagram only while capturing it. Allow two animation frames for the light graph and markers to settle before rasterizing; restore the effective UI theme in `finally`.
 
 **Rationale:** The capture works offline and maintains readable node and edge colors in the PDF and print output without flipping the page theme. Report text retains canonical codes and original project content.
+
+## 2026-12-09 17:45 BRT — Preserve draft state across preference synchronization
+
+**Context:** Another tab can change the origin's language while an editor is open. Some initial project validation failures also arrive from the worker as serialized Zod issues rather than portable-file errors.
+
+**Decision:** Resolve editor labels from a reactive factory but initialize draft values only when opening a record. Use the existing error mapping to present known serialized Zod issues and keep unknown failures readable. Tune dark control borders and mobile header spacing based on the final visual and contrast audit.
+
+**Rationale:** Open dialogs switch language without discarding unsaved work, and project metadata errors use the active language without changing the validation or persistence contracts.

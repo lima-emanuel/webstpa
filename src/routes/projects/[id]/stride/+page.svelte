@@ -24,7 +24,7 @@
   const requirements = $derived(data.stride_requirements.filter((item) => item.link_id === link?.id ||
     related.some((reference) => reference.stride_requirement_id === item.id)));
   const omitted = $derived(data.component_links.filter((item) => linkKind(data, item) !== 'signal'));
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   let locus = $state<Row<'stride_requirements'>['locus']>('link');
   let showSuggestions = $state(false);
   type Suggestion = (typeof suggestions)[number];
@@ -47,7 +47,7 @@
     const initial = row ?? suggestion;
     const owner = link;
     if (!initial || !owner) return;
-    editor = {
+    editor = () => ({
       title: row ? i18n.m.common.editRecord(row.code) : m.newEditor,
       message: row ? sharedRequirementMessage(data, row.id, owner.id, i18n.locale) : undefined,
       fields: [
@@ -77,7 +77,7 @@
         });
       }),
       remove: row && row.link_id === owner.id ? () => workspace.edit(({ tables }) => remove(tables, 'stride_requirements', row)) : undefined
-    };
+    });
   }
   function detach(linkId: string, requirementId: string) {
     workspace.run(() => workspace.edit(({ tables }) => {
@@ -89,7 +89,7 @@
     if (!link) return;
     const owner = link.id;
     const other = data.stride_requirements.filter((item) => item.link_id !== owner && !requirements.some((row) => row.id === item.id));
-    editor = {
+    editor = () => ({
       title: m.reuseEditor,
       fields: [{ name: 'requirement', label: m.existing, kind: 'select',
         options: options(other, (row) => `${row.code} · ${row.title}`), required: true }],
@@ -97,7 +97,7 @@
       submit: m.import,
       save: (fields) => workspace.edit(({ tables }) =>
         upsert(tables, 'stride_requirement_imports', { link_id: owner, stride_requirement_id: value(fields, 'requirement') }))
-    };
+    });
   }
 </script>
 

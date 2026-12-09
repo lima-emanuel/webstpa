@@ -53,13 +53,30 @@ function validationMessage(message: string) {
   if (options) return m.invalidOption(options[1]);
   const size = /^Too (big|small): expected \w+ to (?:have|be) (.+)$/.exec(message);
   if (size) {
-    const limit = size[2].replace(/characters$/, 'caracteres').replace(/items$/, 'itens');
+    const limit = size[2].replace(/^<=/, '≤ ').replace(/^>=/, '≥ ')
+      .replace(/characters$/, 'caracteres').replace(/items$/, 'itens');
     return size[1] === 'big' ? m.tooBig(limit) : m.tooSmall(limit);
   }
   const keys = /^Unrecognized keys?: (.+)$/.exec(message);
   if (keys) return m.unrecognized(keys[1]);
   const slot = /^Diagram attachment slot (\d+) is used more than once$/.exec(message);
   if (slot) return m.slotUsed(slot[1]);
+}
+
+function localizeZodError(message: string) {
+  try {
+    const issues: unknown = JSON.parse(message);
+    if (!Array.isArray(issues)) return;
+    return issues.slice(0, 5).flatMap((issue) => {
+      if (!issue || typeof issue.message !== 'string' || !Array.isArray(issue.path)) return [];
+      const path = issue.path.filter((part: unknown) => typeof part === 'string' || typeof part === 'number').join(' / ');
+      const field = path === 'name' ? ptBr.common.name : path === 'description' ? ptBr.common.description : path;
+      return [`${field || ptBr.errors.project}: ${validationMessage(issue.message) ?? issue.message}`];
+    }).join('; ') || undefined;
+  } catch {
+    // A worker can only send the serialized error; preserve an unfamiliar representation.
+    return undefined;
+  }
 }
 
 export function localizeError(error: unknown, locale: Locale = 'en'): string {
@@ -73,6 +90,7 @@ export function localizeError(error: unknown, locale: Locale = 'en'): string {
   if (sqlite) return sqliteErrors.get(sqlite[1]) ?? message;
   const native = error instanceof Error ? nativeErrors.get(error.name) : undefined;
   if (native) return native;
+  if (error instanceof Error && error.name === 'ZodError') return localizeZodError(message) ?? message;
 
   // Portable project validation carries the field/row in its serialized message.
   return message.split('; ').map((part) => {

@@ -18,12 +18,12 @@
   const components = $derived(data.components.filter(systemComponent));
   const controllers = $derived(data.components.filter((row) => row.kind === 'controller'));
   const checks = $derived(checkStructure(data, i18n.locale));
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   let domain = $state<'components' | 'links' | 'actions' | 'variables' | 'responsibilities'>('components');
   const tabs = $derived([['components', m.components], ['links', m.links], ['actions', m.actionsTab], ['variables', m.variablesTab], ['responsibilities', m.responsibilities]] as const);
 
   function editComponent(row?: Row<'components'>) {
-    editor = {
+    editor = () => ({
       title: row ? i18n.m.common.editRecord(row.name) : m.componentTitle,
       fields: [
         { name: 'name', label: m.componentName, required: true },
@@ -66,7 +66,7 @@
         }
       }),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'components', row)) : undefined
-    };
+    });
   }
   function editLink(row?: Row<'component_links'>, connection?: Connection) {
     if (connection) {
@@ -75,7 +75,7 @@
     }
     const signals = row ? linkSignals(data, row.id) : undefined;
     const endpoints = options(components, (item) => item.name);
-    editor = {
+    editor = () => ({
       title: row ? m.editLink : m.linkTitle,
       fields: [
         ...(!row ? [
@@ -116,7 +116,7 @@
         tables.link_variables.push(...selected(fields, 'variables').map((variable_id) => ({ link_id: id, variable_id })));
       }),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'component_links', row)) : undefined
-    };
+    });
   }
   function moveNodes(nodes: { id: string; position: XYPosition; width?: number; height?: number }[]) {
     workspace.run(() => workspace.edit(({ tables }) => {
@@ -131,7 +131,7 @@
     }));
   }
   function editAction(row?: Row<'control_actions'>) {
-    editor = {
+    editor = () => ({
       title: row ? m.editAction : m.actionTitle,
       fields: [
         ...(!row ? [{ name: 'controller', label: i18n.m.common.controller, kind: 'select' as const, options: options(controllers, (item) => item.name) }] : []),
@@ -144,10 +144,10 @@
         name: value(fields, 'name'), description: value(fields, 'description')
       })),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'control_actions', row)) : undefined
-    };
+    });
   }
   function editResponsibility(row?: Row<'responsibilities'>) {
-    editor = {
+    editor = () => ({
       title: row ? i18n.m.common.editRecord(row.code) : m.responsibilityTitle,
       fields: [
         { name: 'controller', label: i18n.m.common.controller, kind: 'select', options: options(controllers, (item) => item.name) },
@@ -168,7 +168,7 @@
         tables.responsibility_constraints.push(...selected(fields, 'constraints').map((constraint_id) => ({ responsibility_id: id, constraint_id })));
       }),
       remove: row ? () => workspace.edit(({ tables }) => remove(tables, 'responsibilities', row)) : undefined
-    };
+    });
   }
 </script>
 

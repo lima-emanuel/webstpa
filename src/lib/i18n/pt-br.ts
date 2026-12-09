@@ -481,8 +481,8 @@ export const ptBr: Messages = {
     invalidType: (expected, received) => `Entrada inválida: esperava ${expected}, recebeu ${received}`,
     invalidValue: (value) => `Entrada inválida: valor esperado: ${value}`,
     invalidOption: (options) => `Opção inválida: selecione um destes valores: ${options}`,
-    tooBig: (limit) => `Valor acima do limite máximo de ${limit}`,
-    tooSmall: (limit) => `Valor abaixo do limite mínimo de ${limit}`,
+    tooBig: (limit) => `Valor acima do limite permitido (${limit})`,
+    tooSmall: (limit) => `Valor abaixo do limite permitido (${limit})`,
     unrecognized: (keys) => `Campos não reconhecidos: ${keys}`
   },
   workspace: {

@@ -527,6 +527,17 @@ test('switches language and theme, synchronizes tabs, and persists preferences o
 test.describe('browser preference defaults', () => {
   test.use({ locale: 'pt-BR', colorScheme: 'dark' });
 
+  test('sets document preferences before the application JavaScript runs', async ({ page }) => {
+    await page.route('**/_app/immutable/entry/*.js', (route) => route.abort());
+    await page.goto('./');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('lang', 'pt-BR');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0b191d');
+    await expect(page.locator('.topbar')).toHaveCount(0);
+  });
+
   test('uses browser language and follows operating system theme until manually overridden', async ({ page }) => {
     await page.goto('./');
     const root = page.locator('html');
@@ -624,8 +635,13 @@ test('uses Brazilian Portuguese throughout the analysis routes and their generat
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   await expect(body(page).getByRole('heading', { name: 'Recursos e conflitos', exact: true })).toBeVisible();
+  await modules.getByRole('link', { name: 'Relatórios', exact: true }).click();
+  await page.getByLabel('Tipo de relatório').selectOption('stride');
+  await expect(body(page).getByRole('heading', { name: 'Relatório STRIDE', exact: true })).toBeVisible();
+  await page.getByLabel('Tipo de relatório').selectOption('performance');
+  await expect(body(page).getByRole('heading', { name: 'Relatório de desempenho e conflitos', exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
-  await expect(body(page).getByRole('heading', { name: 'Resources & Conflicts', exact: true })).toBeVisible();
+  await expect(body(page).getByRole('heading', { name: 'Performance & Conflict Report', exact: true })).toBeVisible();
 });
 
 test('exports a light STPA diagram to PDF and print from the Portuguese dark theme', async ({ page }) => {
@@ -679,4 +695,27 @@ test('exports a light STPA diagram to PDF and print from the Portuguese dark the
   await expect(page.locator('.print-report')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(page.locator('.report-section h3').first()).toHaveCSS('color', 'rgb(16, 86, 76)');
   expect(errors).toEqual([]);
+});
+
+test('updates an open editor after a language change without losing the draft', async ({ page, context }) => {
+  await ready(page);
+  await page.getByRole('button', { name: 'New Project' }).click();
+  await dialog(page).getByLabel('Project name').fill('Keep this draft');
+  await dialog(page).getByLabel('Description').fill('Original project text');
+
+  const other = await context.newPage();
+  await other.goto('./');
+  await other.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+  const name = dialog(page).getByLabel('Nome do projeto');
+  await expect(dialog(page).getByRole('heading', { name: 'Novo projeto' })).toBeVisible();
+  await expect(name).toHaveValue('Keep this draft');
+  await expect(dialog(page).getByLabel('Descrição')).toHaveValue('Original project text');
+
+  await name.fill('x'.repeat(501));
+  await dialog(page).getByRole('button', { name: 'Criar projeto', exact: true }).click();
+  await expect(dialog(page).getByRole('alert')).toHaveText('Nome: Valor acima do limite permitido (≤ 500 caracteres)');
+  await name.fill('Keep this draft');
+  await dialog(page).getByRole('button', { name: 'Criar projeto', exact: true }).click();
+  await expect(body(page).getByRole('heading', { name: 'Keep this draft', exact: true })).toBeVisible();
+  await expect(body(page).getByText('Original project text', { exact: true })).toBeVisible();
 });

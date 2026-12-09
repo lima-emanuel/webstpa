@@ -107,13 +107,13 @@
     --primary-ink: #0b2521;
     --primary-hover: #91dfd0;
     --secondary-ink: #e7f2f1;
-    --secondary-border: #628087;
+    --secondary-border: #6c8b92;
     --secondary-hover: #223a3e;
     --secondary-hover-border: #83a5a8;
     --danger: #a54248;
     --danger-soft: #372229;
     --danger-soft-ink: #ffc3c1;
-    --danger-border: #956268;
+    --danger-border: #a17478;
     --text-hover: #203b3b;
     --icon-hover: #263e44;
     --sidebar: #0a1417;
@@ -146,7 +146,7 @@
     --callout-border: #4b7569;
     --callout-ink: #b9e8d9;
     --error: #38242b;
-    --error-border: #956268;
+    --error-border: #a17478;
     --error-ink: #ffc2c1;
     --dialog-shadow: #0009;
     --dialog-backdrop: #000a;
@@ -339,7 +339,9 @@ legend { padding: 0 .28rem; font-weight: 650; font-size: .9rem; }
   .side-group a, .side-group button { width: auto; min-height: 2.15rem; padding: .4rem .55rem; }
   .side-label, .side-footer { display: none; }
   .topbar { min-height: 52px; flex-wrap: wrap; gap: .55rem; }
-  .topbar-right { margin-inline-start: auto; }
+  .topbar-right { width: 100%; }
+  .status-set { gap: .3rem; }
+  .status-set .compact, .status-set .text-button, .status-set .pill { padding-inline: .45rem; }
   .main-content { padding-top: 1.3rem; }
   .banner-diagram { display: none; }
   .workspace-banner { min-height: 0; }

@@ -4,6 +4,7 @@ WebSTPA is a local-first web app for **System-Theoretic Process Analysis (STPA)*
 
 ## Use the workspace
 
+- **Choose your language and theme:** Use the top-right controls to switch between **English** and **Português (BR)** or between light and dark. Initially, WebSTPA uses Brazilian Portuguese when your browser is set to Portuguese and English otherwise. It follows your system appearance until you choose a theme and remembers both selections in this browser. Switching languages does not translate text already saved in a project.
 - **Create or open a project:** From Projects, create a project, open or drop a `.stpa` file, or load one of the four bundled examples.
 - **Analyze:** Work through the four STPA steps, inspect traceability, map STRIDE data flows, and record business requirements and resource trade-offs.
 - **Keep a portable copy:** Edits are saved to the browser automatically. Use **Save**, **Save As**, or **Ctrl/Cmd+S** to write a `.stpa` file containing one project, including its diagram layout and attachments. Chromium can remember a linked file and save to it in place; Firefox and Safari download a copy.

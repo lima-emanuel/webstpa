@@ -13,7 +13,7 @@
   const i18n = useI18n();
   const m = $derived(i18n.m.dashboard);
   onMount(() => workspace.clearSelection());
-  let editor = $state.raw<Editor>();
+  let editor = $state.raw<() => Editor>();
   let query = $state('');
   let loadingExample = $state('');
   const examples = $derived([
@@ -25,7 +25,7 @@
   const projects = $derived(workspace.list.filter((row) => `${row.name} ${row.description}`.toLowerCase().includes(query.trim().toLowerCase())));
 
   function editProject(project?: Project) {
-    editor = {
+    editor = () => ({
       title: project ? m.projectDetails : m.newEditor,
       fields: [
         { name: 'name', label: m.projectName, required: true, placeholder: m.projectExample },
@@ -41,7 +41,7 @@
         else await workspace.create(details);
       },
       remove: project ? () => workspace.remove(project.id) : undefined
-    };
+    });
   }
 
   async function loadExample(example: typeof examples[number]) {

@@ -74,3 +74,11 @@
 - Added Portuguese report unit assertions and a browser test that checks PDF image embedding and samples actual light node/background pixels in the print preview while the document stays dark.
 - Verification: zero errors or warnings in `npm run check`, 86 unit tests passed, and the `/webstpa` build succeeded. Two checks against the same pre-fix source reported `Property 'component' does not exist` because a STRIDE label name shadowed the link's variable array; renamed the label binding and verified. WebKit also normalizes filename spaces to underscores; the corrected browser assertion and all nine focused report tests pass across the three engines.
 - Next: finish the documentation, visual and responsive audit, and run the complete production test matrix.
+
+## 2026-12-09 17:45 BRT — Final localization and theme verification
+
+- Updated `README.md` and `AGENTS.md` with language/theme usage, catalog parity, preference keys, and light export guidance. Updated the editor and its callers to relabel live drafts, the error catalog to display worker-side project validation, and `src/app.css` to improve dark control contrast and compact mobile spacing.
+- Extended `tests/e2e/workspace.spec.ts` to verify preferences before hydration, report options in both languages, and localized validation plus draft preservation during cross-tab language changes.
+- Final verification: `npm run check` reported zero errors and warnings; `npm run test:unit` passed all 86 tests; `BASE_PATH=/webstpa npm run build` succeeded, with 71 precache entries and a byte-identical hash fallback. The pre-existing Vite large-chunk advisory for PDF code/fonts is non-failing.
+- The full production Playwright suite passed 58 tests in Chromium, Firefox, and WebKit. The only two skips are the expected Firefox/WebKit skips for the Chromium-native file handle test. Reviewed screenshots of all nine dark analysis routes and shared editor chrome; verified no horizontal page overflow at 375px, checked 28 dark text/control contrast pairs, and inspected a real Portuguese PDF with a light graph.
+- No failing checks or required implementation steps remain. No changes to the examples, methodology PNGs, SQLite migration, or build configuration. Local commits only; no push or deployment.
