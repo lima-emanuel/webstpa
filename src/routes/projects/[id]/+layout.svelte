@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.svelte.js';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import type { Snippet } from 'svelte';
@@ -6,19 +7,21 @@
 
   let { children }: { children: Snippet } = $props();
   const workspace = useWorkspace();
+  const i18n = useI18n();
+  const m = $derived(i18n.m.projectNav);
   const id = $derived(page.params.id ?? '');
   let loading = $state(true);
-  const routes = [
-    ['/projects/[id]/step1', '1. Purpose'],
-    ['/projects/[id]/step2', '2. Control Structure'],
-    ['/projects/[id]/step3', '3. Unsafe Actions'],
-    ['/projects/[id]/step4', '4. Loss Scenarios'],
-    ['/projects/[id]/traceability', 'Traceability'],
-    ['/projects/[id]/stride', 'STRIDE'],
-    ['/projects/[id]/business', 'Business'],
-    ['/projects/[id]/performance', 'Resources & Conflicts'],
-    ['/projects/[id]/reports', 'Reports']
-  ] as const;
+  const routes = $derived([
+    ['/projects/[id]/step1', m.purpose],
+    ['/projects/[id]/step2', m.structure],
+    ['/projects/[id]/step3', m.unsafeActions],
+    ['/projects/[id]/step4', m.lossScenarios],
+    ['/projects/[id]/traceability', m.traceability],
+    ['/projects/[id]/stride', m.stride],
+    ['/projects/[id]/business', m.business],
+    ['/projects/[id]/performance', m.performance],
+    ['/projects/[id]/reports', m.reports]
+  ] as const);
 
   $effect(() => {
     if (workspace.status !== 'ready') return;
@@ -34,16 +37,16 @@
   <header class="page-intro project-title">
     <div><h1>{workspace.current.project.name}</h1>
       {#if workspace.current.project.description}<p>{workspace.current.project.description}</p>{/if}</div>
-    <span class="pill" aria-live="polite">{workspace.writing ? 'Saving on device…' : 'Saved on device'}</span>
+    <span class="pill" aria-live="polite">{workspace.writing ? m.saving : m.saved}</span>
   </header>
-  <nav class="project-nav" aria-label="Analysis modules">
+  <nav class="project-nav" aria-label={m.modules}>
     {#each routes as [route, label] (route)}
       <a href={resolve(route, { id })} aria-current={page.route.id === route ? 'page' : undefined}>{label}</a>
     {/each}
   </nav>
   {#key id}{@render children()}{/key}
 {:else if loading}
-  <p role="status">Loading project…</p>
+  <p role="status">{m.loading}</p>
 {:else}
-  <div class="state-panel"><h1>Project not found</h1><p>Open a project from your local workspace.</p><a href={resolve('/')}>Back to projects</a></div>
+  <div class="state-panel"><h1>{m.notFound}</h1><p>{m.openLocal}</p><a href={resolve('/')}>{m.back}</a></div>
 {/if}

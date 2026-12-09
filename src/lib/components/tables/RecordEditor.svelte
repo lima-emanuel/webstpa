@@ -1,8 +1,12 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.svelte.js';
+  import { localizeError } from '#lib/i18n/catalog.js';
   import Modal from '#lib/components/layout/Modal.svelte';
   import type { Editor, Values } from './editor';
 
   let { editor, close }: { editor: Editor; close: () => void } = $props();
+  const i18n = useI18n();
+  const m = $derived(i18n.m.recordEditor);
   let fields = $state<Values>({});
   $effect.pre(() => {
     fields = Object.fromEntries(editor.fields.map(({ name, kind, options }) => [name, editor.initial?.[name] ??
@@ -10,18 +14,19 @@
   });
   let busy = $state(false);
   let deleting = $state(false);
-  let error = $state('');
+  let failure = $state.raw<unknown>('');
+  const error = $derived(localizeError(failure, i18n.locale));
 
   async function submit(remove = false) {
     if (busy) return;
     busy = true;
-    error = '';
+    failure = '';
     try {
       if (remove) await editor.remove?.();
       else await editor.save($state.snapshot(fields));
       close();
-    } catch (failure) {
-      error = failure instanceof Error ? failure.message : String(failure);
+    } catch (error) {
+      failure = error;
     } finally {
       busy = false;
     }
@@ -41,7 +46,7 @@
       {:else if field.kind === 'multi'}
         <fieldset>
           <legend>{field.label}</legend>
-          {#if !field.options?.length}<p class="muted">No available items.</p>{/if}
+          {#if !field.options?.length}<p class="muted">{m.empty}</p>{/if}
           <div class="multi-options">
             {#each field.options ?? [] as option (option.value)}
               <label class="check-field"><input type="checkbox" checked={(fields[field.name] as string[] | undefined)?.includes(option.value)}
@@ -68,15 +73,15 @@
         {/if}
       {/if}
     {/each}
-    {#if deleting}<p class="callout error">Delete this item and its dependent links or records? This cannot be undone.</p>{/if}
+    {#if deleting}<p class="callout error">{m.deleteWarning}</p>{/if}
     <div class="dialog-actions">
       {#if editor.remove}
         <button type="button" class="danger subtle" disabled={busy}
-          onclick={() => { if (deleting) void submit(true); else deleting = true; }}>{deleting ? 'Confirm delete' : 'Delete'}</button>
+          onclick={() => { if (deleting) void submit(true); else deleting = true; }}>{deleting ? m.confirmDelete : i18n.m.common.delete}</button>
       {/if}
       <div class="spacer"></div>
-      <button type="button" class="secondary" onclick={close} disabled={busy}>Cancel</button>
-      <button type="submit" class="primary" disabled={busy || deleting}>{busy ? 'Saving…' : editor.submit ?? 'Save'}</button>
+      <button type="button" class="secondary" onclick={close} disabled={busy}>{i18n.m.common.cancel}</button>
+      <button type="submit" class="primary" disabled={busy || deleting}>{busy ? m.saving : editor.submit ?? i18n.m.common.save}</button>
     </div>
   </form>
 </Modal>

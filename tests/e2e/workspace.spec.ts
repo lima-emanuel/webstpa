@@ -488,3 +488,85 @@ test('blocks editing instead of using volatile storage when OPFS is unavailable'
   await expect(page.getByRole('heading', { name: 'Local storage unavailable' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'New Project' })).toHaveCount(0);
 });
+
+test('switches language and theme, synchronizes tabs, and persists preferences on mobile', async ({ page, context }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await ready(page);
+  const language = page.locator('.locale-select select');
+  const theme = page.locator('.theme-toggle');
+  const root = page.locator('html');
+  const other = await context.newPage();
+  await other.goto('./');
+  await expect(other.getByRole('heading', { name: 'WebSTPA is active in another tab' })).toBeVisible();
+
+  await language.selectOption({ label: 'Português (BR)' });
+  await theme.click();
+  await expect(root).toHaveAttribute('lang', 'pt-BR');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(13, 24, 27)');
+  await expect(page.locator('.topbar')).toHaveCSS('background-color', 'rgb(19, 34, 39)');
+  await expect(page.getByRole('heading', { name: 'Projetos', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Bomba de insulina com smartphone/ })).toBeVisible();
+  await expect(other.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await expect(other.locator('.theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+
+  await page.reload();
+  await expect(language).toHaveValue('pt-BR');
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  await language.selectOption({ label: 'English' });
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  await theme.click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(other.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(other.locator('.theme-toggle')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test.describe('browser preference defaults', () => {
+  test.use({ locale: 'pt-BR', colorScheme: 'dark' });
+
+  test('uses browser language and follows operating system theme until manually overridden', async ({ page }) => {
+    await page.goto('./');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('lang', 'pt-BR');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0b191d');
+    await expect(page.getByRole('heading', { name: 'Projetos', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => [localStorage.getItem('webstpa-theme'), localStorage.getItem('webstpa-locale')]))
+      .toEqual([null, null]);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('button', { name: 'Tema escuro' }).click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(root).toHaveAttribute('data-theme', 'light');
+  });
+
+  test('keeps preferences usable without localStorage or OPFS', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await page.addInitScript(() => {
+      const blocked = () => { throw new DOMException('Blocked by test', 'SecurityError'); };
+      Object.defineProperties(Storage.prototype, {
+        getItem: { configurable: true, value: blocked },
+        setItem: { configurable: true, value: blocked }
+      });
+      Object.defineProperty(StorageManager.prototype, 'getDirectory', { value: undefined, configurable: true });
+    });
+    await page.goto('./');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('lang', 'pt-BR');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('heading', { name: 'Armazenamento local indisponível' })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
+    await expect(page.getByRole('heading', { name: 'Local storage unavailable' })).toBeVisible();
+    await page.getByRole('button', { name: 'Dark theme' }).click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    expect(errors).toEqual([]);
+  });
+});

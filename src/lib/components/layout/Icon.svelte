@@ -22,5 +22,8 @@
   {:else if name === 'close'}<path d="m6 6 12 12M18 6 6 18"/>
   {:else if name === 'check'}<path d="m5 12 4 4L19 6"/>
   {:else if name === 'search'}<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/>
+  {:else if name === 'sun'}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+  {:else if name === 'moon'}<path d="M20.8 14.4A9 9 0 0 1 9.6 3.2a9 9 0 1 0 11.2 11.2Z"/>
+  {:else if name === 'globe'}<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
   {/if}
 </svg>

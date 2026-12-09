@@ -4,6 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#123036" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        let locale = navigator.language?.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en';
+        try {
+          const storedTheme = localStorage.getItem('webstpa-theme');
+          if (storedTheme === 'light' || storedTheme === 'dark') theme = storedTheme;
+          const storedLocale = localStorage.getItem('webstpa-locale');
+          if (storedLocale === 'en' || storedLocale === 'pt-BR') locale = storedLocale;
+        } catch {
+          // Keep browser defaults when preferences cannot be read.
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        root.lang = locale;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0b191d' : '#123036';
+      })();
+    </script>
     <link rel="icon" href="%sveltekit.assets%/icon-192.png" />
     %sveltekit.head%
   </head>

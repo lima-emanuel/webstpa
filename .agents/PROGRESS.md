@@ -53,3 +53,10 @@
 - Extended the catalogs and added locale detection, catalog parity, worker/SQLite/OPFS and portable validation coverage in `tests/i18n.test.ts`, plus localized notice and rejection coverage in `tests/workspace.test.ts`.
 - Verification: `npm run check` found zero errors and warnings; all 85 unit tests pass. The first pass identified an intentionally identical technical term in the catalogs and a missing mock for the tested error path; both were corrected. No failing checks remain.
 - Next: wire the preference controllers and localized header, then finish the shared components, analysis routes, report exports, and the three-browser matrix. The matching Ubuntu Playwright image is available locally.
+
+## 2026-12-09 17:15 BRT — Preference controls, shell, and dashboard
+
+- Added the locale/theme controllers and head bootstrap, a responsive header with native language names and a pressed-state theme button, and semantic light/dark/print styles in `src/app.css`.
+- Localized the workspace shell, dashboard, project navigation, search, methodology captions, and shared dialog controls. Updated the Playwright fixture to apply browser locale and color scheme to persistent profiles.
+- Verification: `npm run check` is clean, all 85 unit tests pass, and the `/webstpa` build passes. The first type check caught Intl's numeric-string typing; the helper now uses its supported numeric input type. Nine focused browser tests pass across Chromium, Firefox, and WebKit.
+- The build retains the standard Vite warning for the existing large PDF/font chunks; offline precaching and the build both succeed. Next: finish the analysis routes, graph and matrix styling, and report export.

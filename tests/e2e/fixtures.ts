@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import { test as base, type BrowserContext } from '@playwright/test';
 
 export const test = base.extend<{ newProfile: () => Promise<BrowserContext> }>({
-  newProfile: async ({ browser, browserName, baseURL, viewport }, use) => {
+  newProfile: async ({ browser, browserName, baseURL, viewport, locale, colorScheme }, use) => {
     const contexts: BrowserContext[] = [];
     const profiles: string[] = [];
     try {
       await use(async () => {
-        const settings = { baseURL, viewport, acceptDownloads: true };
+      const settings = { baseURL, viewport, locale, colorScheme, acceptDownloads: true };
         let context: BrowserContext;
         if (browserName === 'webkit') {
           // WebKit disables OPFS for ephemeral browsing sessions. A real test

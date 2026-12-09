@@ -87,3 +87,11 @@
 **Decision:** Keep those APIs' English diagnostics and map known errors at the presentation boundary. Retain the original workspace failure and store success notices by key so active notices react to language changes. Keep portable field identifiers and unrecognized diagnostics intact.
 
 **Rationale:** This preserves existing validation, SQL behavior, and support information without globally changing Zod's locale or reconfiguring the worker. Copy names receive the selected suffix while keeping the schema's 500-character limit.
+
+## 2026-12-09 17:15 BRT — Resolve UI preferences before paint
+
+**Context:** The header must render in the correct language and theme on first paint, stay available without OPFS, and synchronize origin-level preferences across tabs.
+
+**Decision:** Use a synchronous head bootstrap followed by Svelte context controllers. Keep interactive preferences outside the live status group. Put dark CSS overrides in non-print media so the original light variables remain the single source of truth for printing.
+
+**Rationale:** This avoids theme flashes, preserves the document's locale metadata, and leaves portable project data and storage leases untouched. Browsers that block preference storage still support an in-memory selection.

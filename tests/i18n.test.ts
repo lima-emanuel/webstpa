@@ -17,7 +17,7 @@ test('uses only the primary browser language and recognizes supported persisted 
 });
 
 test('keeps the catalogs structurally identical and the translated strings nonempty', () => {
-  const invariant = new Set(['enums.componentKind.sensor', 'domain.sanity.childSuffix.sensor']);
+  const invariant = new Set(['enums.componentKind.sensor', 'domain.sanity.childSuffix.sensor', 'projectNav.stride']);
   function compare(english: unknown, portuguese: unknown, path = '') {
     expect(typeof portuguese, path).toBe(typeof english);
     if (typeof english === 'string') {
