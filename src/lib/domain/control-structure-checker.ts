@@ -1,4 +1,5 @@
-import { readable } from './uca-matrix';
+import { getMessages } from '../i18n/catalog';
+import type { Locale } from '../i18n/types';
 import type { Row, Tables } from './stpa-schema';
 
 export const topKinds = ['controller', 'controlled_process', 'actuator', 'sensor', 'external_system'] as const;
@@ -32,49 +33,48 @@ export function linkKind(data: Tables, link: Row<'component_links'>) {
   return (source === 'actuator' && target === 'controlled_process') ||
     (source === 'controlled_process' && target === 'sensor') ? 'physical' : 'empty';
 }
-export function checkStructure(data: Tables) {
+export function checkStructure(data: Tables, locale: Locale = 'en') {
+  const m = getMessages(locale).domain.sanity;
   const messages: string[] = [];
   for (const component of data.components.filter(systemComponent)) {
     const inbound = data.component_links.filter((link) => link.target_id === component.id);
     const outbound = data.component_links.filter((link) => link.source_id === component.id);
-    if (!inbound.length) messages.push(`${component.name}: no incoming link.`);
-    if (!outbound.length) messages.push(`${component.name}: no outgoing link.`);
+    if (!inbound.length) messages.push(m.noIncoming(component.name));
+    if (!outbound.length) messages.push(m.noOutgoing(component.name));
     if (component.kind !== 'controller') continue;
     if (!data.control_actions.some((action) => action.controller_id === component.id)) {
-      messages.push(`${component.name}: no control action defined.`);
+      messages.push(m.noAction(component.name));
     }
     if (!inbound.some((link) => data.link_variables.some((item) => item.link_id === link.id))) {
-      messages.push(`${component.name}: no feedback variable on an incoming link.`);
+      messages.push(m.noFeedback(component.name));
     }
     for (const variable of data.process_variables.filter((item) => item.component_id === component.id)) {
       if (data.variable_values.filter((item) => item.variable_id === variable.id).length < 2) {
-        messages.push(`${component.name} / ${variable.name}: needs at least two discrete values.`);
+        messages.push(m.twoValues(component.name, variable.name));
       }
     }
     for (const responsibility of data.responsibilities.filter((item) => item.controller_id === component.id)) {
       if (!data.responsibility_constraints.some((item) => item.responsibility_id === responsibility.id)) {
-        messages.push(`${component.name} / ${responsibility.code}: not linked to a system safety constraint.`);
+        messages.push(m.unlinkedResponsibility(component.name, responsibility.code));
       }
     }
   }
   for (const link of data.component_links) {
-    if (linkKind(data, link) === 'empty') messages.push(`${linkLabel(data, link)}: no control actions or variables assigned.`);
+    if (linkKind(data, link) === 'empty') messages.push(m.noSignals(linkLabel(data, link, locale)));
   }
   return messages;
 }
-export function componentName(data: Tables, id: string | null) {
-  return data.components.find((row) => row.id === id)?.name ?? 'Unspecified';
+export function componentName(data: Tables, id: string | null, locale: Locale = 'en') {
+  return data.components.find((row) => row.id === id)?.name ?? getMessages(locale).domain.sanity.unspecified;
 }
-export function linkLabel(data: Tables, link: Row<'component_links'>) {
-  return `${componentName(data, link.source_id)} → ${componentName(data, link.target_id)}`;
+export function linkLabel(data: Tables, link: Row<'component_links'>, locale: Locale = 'en') {
+  return `${componentName(data, link.source_id, locale)} → ${componentName(data, link.target_id, locale)}`;
 }
 
 export const subcomponents = {
   controller: ['algorithm', 'process_model'],
   controlled_process: ['input', 'output', 'environmental_disturbance']
 } as const;
-export function childName(name: string, kind: Kind) {
-  const suffix = { algorithm: 'Algorithm/Logic', process_model: 'Process Model', input: 'Input',
-    output: 'Output', environmental_disturbance: 'Environmental Disturbances' }[kind as 'algorithm'];
-  return `${name} ${suffix ?? readable(kind)}`;
+export function childName(name: string, kind: Kind, locale: Locale = 'en') {
+  return `${name} ${getMessages(locale).domain.sanity.childSuffix[kind]}`;
 }

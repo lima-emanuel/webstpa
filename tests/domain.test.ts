@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { uuidv7 } from 'uuidv7';
 import { generateScenarios } from '../src/lib/domain/causal-scenarios';
-import { checkStructure, linkKind } from '../src/lib/domain/control-structure-checker';
+import { checkStructure, childName, linkKind } from '../src/lib/domain/control-structure-checker';
 import { copyProject, parseProject, stpaSchema, tables, ucaTypes } from '../src/lib/domain/stpa-schema';
 import { categoriesByDfd, generateThreats, strideLinks } from '../src/lib/domain/stride-engine';
 import { computeMatrix, contextVariables, isCompleteContext, markContexts, ucaText, validContextFilters } from '../src/lib/domain/uca-matrix';
@@ -120,6 +120,47 @@ test('scopes STRIDE to signal-carrying links and generates context for every app
   expect(threats.filter((row) => row.locus === 'link').map((row) => row.stride_category)).toEqual(categoriesByDfd.data_flow);
   const external = generateThreats(data, feedback[3]);
   expect(external.filter((row) => row.locus === 'source').map((row) => row.stride_category)).toEqual(categoriesByDfd.external_entity);
+});
+
+test('generates all seven unsafe actions and controller constraints in Brazilian Portuguese', () => {
+  const { data, uca, action, variable, on } = sampleProject();
+  action.name = 'a abertura da válvula';
+  data.uca_context_conditions = [{ uca_id: uca.id, variable_id: variable.id, value_id: on.id }];
+  const phrases = [
+    ['fornece a abertura da válvula na ordem incorreta', 'não deve fornecer a abertura da válvula na ordem incorreta'],
+    ['fornece a abertura da válvula cedo demais', 'não deve fornecer a abertura da válvula cedo demais'],
+    ['fornece a abertura da válvula tarde demais', 'não deve fornecer a abertura da válvula tarde demais'],
+    ['não fornece a abertura da válvula', 'deve fornecer a abertura da válvula'],
+    ['fornece a abertura da válvula', 'não deve fornecer a abertura da válvula'],
+    ['aplica a abertura da válvula por tempo excessivo', 'não deve aplicar a abertura da válvula por tempo excessivo'],
+    ['interrompe a abertura da válvula cedo demais', 'não deve interromper a abertura da válvula cedo demais']
+  ];
+  ucaTypes.forEach((uca_type, index) => {
+    const mark = { ...uca, uca_type };
+    expect(ucaText(mark, data, false, 'pt-BR')).toContain(` ${phrases[index][0]} quando `);
+    expect(ucaText(mark, data, true, 'pt-BR')).toContain(` ${phrases[index][1]} quando `);
+  });
+  expect(ucaText({ ...uca, safety_constraint_override: 'Custom text' }, data, true, 'pt-BR')).toBe('Custom text');
+});
+
+test('translates the analysis templates without changing pattern identities, endpoints, or user text', () => {
+  const { data, uca, toActuator } = sampleProject();
+  const scenarios = generateScenarios(data, uca, 'pt-BR');
+  const english = generateScenarios(data, uca);
+  expect(new Set(scenarios.map((row) => row.pattern)).size).toBe(14);
+  scenarios.forEach((row, index) => {
+    expect(row).toEqual({ ...english[index], cause: row.cause, recommendation: row.recommendation });
+    expect(row.cause).toBeTruthy();
+    expect(row.cause).not.toBe(english[index].cause);
+    expect(row.recommendation).toMatch(/\.$/);
+    expect(row.recommendation).not.toBe(english[index].recommendation);
+  });
+  const threats = generateThreats(data, toActuator, 'pt-BR');
+  expect(new Set(threats.map((row) => row.stride_category)).size).toBe(6);
+  expect(threats.every((row) => row.threat_description.includes('Contexto: Open valve'))).toBe(true);
+  expect(threats).toContainEqual(expect.objectContaining({ stride_category: 'E', title: expect.stringContaining('Elevação de privilégios') }));
+  expect(checkStructure(data, 'pt-BR')).toContain('Secondary: nenhuma ação de controle definida.');
+  expect(childName('Controlador', 'algorithm', 'pt-BR')).toBe('Controlador Algoritmo/Lógica');
 });
 
 describe('portable project schema', () => {

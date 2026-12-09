@@ -39,3 +39,10 @@
 - `npm run check`: zero errors and warnings. Vitest: 56 passed. `BASE_PATH=/webstpa npm run build` succeeded, and `404.html` matches the generated hash entry. Chromium/Firefox: 25 passed and one expected skip; six final focused regression cases also passed.
 - Native Fedora cannot start the Ubuntu WebKit binary because it lacks libraries such as `libicu74` and `libgtk-4-1`. Next: finish the browser matrix in the matching Ubuntu Playwright container. The existing GitHub Pages deployment workflow remains unchanged.
 - Completed the full three-browser suite against the final production bundle in the official Playwright 1.65.2 Ubuntu (Noble) container: 37 passed, two expected skips for the Chromium-only native file-handle test. No failing checks or remediation steps remain. No GitHub Actions deployment was run.
+
+## 2026-12-09 17:01 BRT — Typed catalogs and generated analysis
+
+- Added the base locale, enum dictionaries, and typed domain templates in `src/lib/i18n/`. Localized generated UCA and constraint text, causal scenarios, control-structure diagnostics, and STRIDE templates in `src/lib/domain/`.
+- Added Portuguese coverage for all seven UCA types, all 14 causal patterns, six STRIDE categories, and sanity checks in `tests/domain.test.ts`. Existing English callers and portable fixtures remain unchanged.
+- Verification: `npm run check` found zero errors and warnings; all 58 unit tests pass. The first new UCA assertion expected conditional wording for a fixture that had no conditions; the test now exercises a real condition. No failing checks remain.
+- Next: localize workspace/file and validation boundaries, then wire preference controllers, shell, routes, reports, and themes. Remove legacy display helpers once their UI callers migrate.

@@ -1,46 +1,35 @@
+import { getMessages } from '../i18n/catalog';
+import type { Locale } from '../i18n/types';
 import { ucaTypes, type Row, type Tables } from './stpa-schema';
 
 export const matrixLimit = 2_000;
 export type UcaType = typeof ucaTypes[number];
 export type Context = Record<string, string>;
 
-const inversions: Record<UcaType, string> = {
-  not_provided: 'shall provide',
-  provided: 'shall not provide',
-  provided_too_early: 'shall not provide too early',
-  provided_too_late: 'shall not provide too late',
-  provided_in_wrong_order: 'shall not provide in wrong order',
-  applied_too_long: 'shall not provide too long',
-  stopped_too_soon: 'shall not stop too soon'
-};
-const unsafePhrases: Record<UcaType, (action: string) => string> = {
-  not_provided: (action) => `does not provide ${action}`,
-  provided: (action) => `provides ${action}`,
-  provided_too_early: (action) => `provides ${action} too early`,
-  provided_too_late: (action) => `provides ${action} too late`,
-  provided_in_wrong_order: (action) => `provides ${action} in the wrong order`,
-  applied_too_long: (action) => `applies ${action} too long`,
-  stopped_too_soon: (action) => `stops ${action} too soon`
-};
 export function controllerConstraintCodes(data: Tables) {
   return new Map(data.ucas.filter((row) => row.is_hazardous)
     .sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id))
     .map((row, index) => [row.id, `SC-${index + 1}`]));
 }
 export const readable = (value: string) => value.replaceAll('_', ' ');
-export const contextPhrase = (conditions: Row<'uca_context_conditions'>[], data: Tables) =>
-  conditions.length ? `when ${conditions.map(({ variable_id, value_id }) =>
-    `${data.process_variables.find((row) => row.id === variable_id)?.name ?? 'Variable'} is ${data.variable_values.find((row) => row.id === value_id)?.value ?? 'unknown'}`
-  ).join(', ')}` : 'in any context';
+export function contextPhrase(conditions: Row<'uca_context_conditions'>[], data: Tables, locale: Locale = 'en') {
+  const m = getMessages(locale).domain.uca;
+  if (!conditions.length) return m.anyContext;
+  return m.when(conditions.map(({ variable_id, value_id }) => m.condition(
+    data.process_variables.find((row) => row.id === variable_id)?.name ?? m.variable,
+    data.variable_values.find((row) => row.id === value_id)?.value ?? m.unknown
+  )).join(', '));
+}
 
-export function ucaText(row: Row<'ucas'>, data: Tables, constraint = false) {
-  const controller = data.components.find((item) => item.id === row.controller_id)?.name ?? 'Controller';
-  const action = data.control_actions.find((item) => item.id === row.control_action_id)?.name ?? 'the action';
-  const context = contextPhrase(data.uca_context_conditions.filter((item) => item.uca_id === row.id), data);
-  if (constraint) return row.safety_constraint_override || `${controller} ${inversions[row.uca_type]} ${action} ${context}.`;
+export function ucaText(row: Row<'ucas'>, data: Tables, constraint = false, locale: Locale = 'en') {
+  const m = getMessages(locale).domain.uca;
+  const controller = data.components.find((item) => item.id === row.controller_id)?.name ?? m.controller;
+  const action = data.control_actions.find((item) => item.id === row.control_action_id)?.name ?? m.action;
+  const context = contextPhrase(data.uca_context_conditions.filter((item) => item.uca_id === row.id), data, locale);
+  if (constraint) return row.safety_constraint_override || `${controller} ${m.constraint[row.uca_type](action)} ${context}.`;
   const links = new Set(data.uca_hazards.filter((item) => item.uca_id === row.id).map((item) => item.hazard_id));
   const codes = data.hazards.filter((item) => links.has(item.id)).map((item) => item.code);
-  return `${controller} ${unsafePhrases[row.uca_type](action)} ${context}.${codes.length ? ` [${codes.join(', ')}]` : ''}`;
+  return `${controller} ${m.unsafe[row.uca_type](action)} ${context}.${codes.length ? ` [${codes.join(', ')}]` : ''}`;
 }
 
 export function contextVariables(data: Tables, controllerId: string) {

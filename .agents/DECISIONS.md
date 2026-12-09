@@ -71,3 +71,11 @@
 **Decision:** Recompress the PNGs losslessly, remove fully opaque alpha channels where applicable, and retain the original paths and dimensions. Lower the Workbox per-file ceiling to 4.25 MiB.
 
 **Rationale:** All nine diagrams remain available offline and decode to the same pixels. Two originals are 16,384 pixels wide, which exceeds the single-image WebP dimension limit; keeping PNG avoids resizing or tiling. The original files remain in the desktop tag.
+
+## 2026-12-09 17:01 BRT — Localize generated analysis without changing stored records
+
+**Context:** Generated analysis needs Brazilian Portuguese wording while preserving English behavior, canonical identifiers, and imported or authored text.
+
+**Decision:** Pass an optional locale to the pure analysis functions and use typed catalogs for display labels and templates. Keep structural pattern classification and eligibility logic independent of locale.
+
+**Rationale:** An analyst can switch languages without mutating a project or introducing a runtime dependency. Translating persisted free text would be lossy; only newly adopted suggestions are saved in the language in which they were generated.
