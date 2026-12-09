@@ -20,10 +20,6 @@ export const priorities = ['high', 'medium', 'low'] as const;
 export const dfdKinds = ['external_entity', 'process', 'data_store'] as const;
 export const loci = ['source', 'link', 'target'] as const;
 export const strideCategories = ['S', 'T', 'R', 'I', 'D', 'E'] as const;
-export const resources = {
-  application: 'Application', interface_io: 'Interface I/O', memory: 'Memory',
-  operating_system: 'Operating system', physical_link: 'Physical link', processor: 'Processor', storage: 'Storage'
-};
 export const resourceIds = ['application', 'interface_io', 'memory', 'operating_system', 'physical_link', 'processor', 'storage'] as const;
 const resource = z.enum(resourceIds);
 export const requirementTables = {

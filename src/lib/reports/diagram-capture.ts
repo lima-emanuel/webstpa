@@ -1,11 +1,13 @@
+import { getMessages } from '../i18n/catalog';
+import type { Locale } from '../i18n/types';
 import { getNodesBounds, getViewportForBounds, type Node } from '@xyflow/svelte';
 import { toPng } from 'html-to-image';
 import { systemComponent } from '../domain/control-structure-checker';
 import type { Tables } from '../domain/stpa-schema';
 
-export async function captureDiagram(graph: HTMLElement, data: Tables) {
+export async function captureDiagram(graph: HTMLElement, data: Tables, locale: Locale = 'en') {
   const viewport = graph.querySelector<HTMLElement>('.svelte-flow__viewport');
-  if (!viewport) throw new Error('The control structure diagram is not ready to capture.');
+  if (!viewport) throw new Error(getMessages(locale).reports.captureUnavailable);
   const drawn = new Map(Array.from(viewport.querySelectorAll<HTMLElement>('.svelte-flow__node'))
     .map((element) => [element.getAttribute('data-id'), element]));
   const nodes: Node[] = data.components.filter(systemComponent).map((component, index) => {

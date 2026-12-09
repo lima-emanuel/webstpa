@@ -103,3 +103,11 @@
 **Decision:** Keep control values, resource IDs, record codes, and project text canonical while using typed dictionaries and explicit templates for visible text. Keep graph node initialization independent of language and color changes; use a scoped palette for XYFlow, including a light-only capture option.
 
 **Rationale:** Switching preferences does not remount the analysis or discard graph interaction state. Explicit labels avoid grammatical concatenation, and the report can capture readable light nodes and edges without changing the application theme.
+
+## 2026-12-09 17:39 BRT — Keep report exports light and localized
+
+**Context:** Report previews follow the app theme, but printing or embedding a dark diagram makes the output harder to read on white paper.
+
+**Decision:** Build each report model in the selected locale and apply light styling to the report diagram only while capturing it. Allow two animation frames for the light graph and markers to settle before rasterizing; restore the effective UI theme in `finally`.
+
+**Rationale:** The capture works offline and maintains readable node and edge colors in the PDF and print output without flipping the page theme. Report text retains canonical codes and original project content.

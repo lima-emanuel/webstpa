@@ -135,3 +135,41 @@ test('groups the performance report by owner and resource and renders cross-doma
     `${business.code} ↔ ${safety.code}`, `Rationale: ${interaction.rationale}`, `Resolution: ${interaction.resolution_notes}`
   ] }]);
 });
+
+test('builds all three report models in Brazilian Portuguese without translating project records', () => {
+  const { file, uca, security, safety, business, allocation, toActuator } = sampleRequirements();
+  toActuator.is_trust_boundary = 1;
+  const stpa = stpaReport(file, 'pt-BR');
+  expect(stpa.project).toEqual(file.project);
+  expect(stpa.name).toBe('Relatório STPA');
+  expect(stpa.sections.map((section) => section.title)).toEqual([
+    '1. Propósito da análise',
+    '2. Estrutura de controle',
+    'Conexões físicas ou de energia',
+    '3. Ações de controle inseguras e restrições do controlador',
+    '4. Cenários de perda e recomendações de segurança operacional'
+  ]);
+  expect(stpa.sections[3].records.find((record) => record.title === uca.code)?.lines).toContainEqual(
+    expect.stringMatching(/^SC-1: Controller deve fornecer Open valve/)
+  );
+  expect(stpa.sections[4].records[0].lines).toContain(`Recomendação: ${safety.recommendation}`);
+
+  const stride = strideReport(file, 'pt-BR');
+  expect(stride.name).toBe('Relatório STRIDE');
+  expect(stride.sections.find((section) => section.title.endsWith('Controller → Actuator'))?.records[0].title)
+    .toBe('Fluxo de dados · fronteira de confiança');
+  expect(stride.sections.flatMap((section) => section.records)).toContainEqual(expect.objectContaining({
+    title: `${security.code} [IMPORTADO] · ${security.title}`
+  }));
+  expect(stride.sections.at(-1)?.title).toBe('Conexões físicas ou sem sinais omitidas');
+
+  const performance = performanceReport(file, 'pt-BR');
+  expect(performance.name).toBe('Relatório de desempenho e conflitos');
+  expect(performance.sections.map((section) => section.title)).toEqual(['Controller · Processador', 'Controller · Todos os recursos']);
+  expect(performance.sections[0].records[0]).toEqual({
+    title: `Negócio · ${business.code}`,
+    lines: ['', `Requisito: ${business.requirement}`, `Mecanismo: ${business.mechanism}`,
+      `Requisito de desempenho: ${business.performance_req}`, `Alocação de recurso: ${allocation.resource_requirement}`]
+  });
+  expect(performance.sections[1].records[0].title).toBe('conflito · alta');
+});

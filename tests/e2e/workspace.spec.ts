@@ -627,3 +627,56 @@ test('uses Brazilian Portuguese throughout the analysis routes and their generat
   await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
   await expect(body(page).getByRole('heading', { name: 'Resources & Conflicts', exact: true })).toBeVisible();
 });
+
+test('exports a light STPA diagram to PDF and print from the Portuguese dark theme', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.addInitScript(() => {
+    window.print = () => { document.documentElement.dataset.printRequested = 'true'; };
+  });
+  await ready(page);
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+  await page.getByRole('button', { name: 'Tema escuro' }).click();
+  // This example has no attachments: any image in its PDF is the captured graph.
+  await page.getByRole('button', { name: /Sistema de pouso de drone/ }).click();
+  await expect(page.getByRole('heading', { name: 'Drone Landing System', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Relatórios', exact: true }).click();
+  await expect(page.getByLabel('Tipo de relatório').locator('option:checked')).toHaveText('Relatório STPA');
+  const graph = page.getByRole('region', { name: 'Diagrama da estrutura de controle' });
+  await expect(graph).toHaveAttribute('data-theme', 'dark');
+
+  const result = await download(page, page.getByRole('button', { name: 'Baixar PDF', exact: true }));
+  expect(result.buffer.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(result.buffer.length).toBeGreaterThan(3000);
+  expect(result.buffer.toString('latin1')).toMatch(/\/Subtype\s*\/Image/);
+  expect(result.name.replaceAll('_', ' ')).toBe('Drone Landing System - Relatório STPA.pdf');
+  await expect(graph).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('button', { name: 'Imprimir relatório' }).click();
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-print-requested', 'true');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(graph).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ media: 'print' });
+  const diagram = page.getByRole('img', { name: 'Diagrama da estrutura de controle' });
+  await expect(diagram).toBeVisible();
+  await expect.poll(() => diagram.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1200);
+  const sampled = await diagram.evaluate((image: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(image, 0, 0);
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let controllerPixels = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] === 233 && data[i + 1] === 246 && data[i + 2] === 242 && data[i + 3] === 255) controllerPixels++;
+    }
+    return { background: [...data.slice(0, 4)], controllerPixels };
+  });
+  expect(sampled.background).toEqual([247, 251, 250, 255]);
+  expect(sampled.controllerPixels).toBeGreaterThan(100);
+  await expect(page.locator('.print-report')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.report-section h3').first()).toHaveCSS('color', 'rgb(16, 86, 76)');
+  expect(errors).toEqual([]);
+});

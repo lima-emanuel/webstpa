@@ -5,9 +5,6 @@ export type Domain = Allocation['domain'];
 export type RequirementDomain = keyof typeof requirementTables;
 export type Resource = Allocation['resource_id'];
 
-export const domainNames: Record<RequirementDomain, string> = {
-  safety: 'Safety', security: 'Security', business: 'Business', consolidated_resource: 'Consolidated'
-};
 export const allocationRefs = {
   safety: 'safety_requirement_id', security: 'stride_requirement_id', business: 'business_requirement_id'
 } as const;

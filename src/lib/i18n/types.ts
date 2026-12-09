@@ -72,6 +72,46 @@ export interface DomainMessages {
 }
 
 export interface Messages {
+  reports: {
+    stpa: string;
+    stride: string;
+    performance: string;
+    purpose: string;
+    structure: string;
+    physicalLinks: string;
+    unsafeActions: string;
+    scenarios: string;
+    outgoing: string;
+    incoming: string;
+    trustBoundary: string;
+    interaction: string;
+    boundaryFlow: string;
+    internalFlow: string;
+    imported: string;
+    omitted: string;
+    physicalLink: string;
+    noSignals: string;
+    allResources: string;
+    causeOrThreat: string;
+    diagram: string;
+    diagramHeading: string;
+    captureUnavailable: string;
+    empty: string;
+    emptyReport: string;
+    intro: string;
+    type: string;
+    preparing: string;
+    download: string;
+    print: string;
+    attachments: string;
+    removeAttachment: string;
+    wrongImage: string;
+    largeImage: string;
+    priority: (label: string) => string;
+    attachment: (slot: string, filename: string) => string;
+    altAttachment: (slot: string) => string;
+    slot: (slot: string) => string;
+  };
   performance: {
     intro: string;
     editAllocationTitle: string;

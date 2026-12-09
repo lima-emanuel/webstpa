@@ -5,10 +5,6 @@ import type { Row, Tables } from './stpa-schema';
 
 export type ThreatCategory = Row<'stride_requirements'>['stride_category'];
 export type Dfd = Row<'stride_requirements'>['dfd_kind'];
-export const categoryNames: Record<ThreatCategory, string> = {
-  S: 'Spoofing', T: 'Tampering', R: 'Repudiation', I: 'Information disclosure',
-  D: 'Denial of service', E: 'Elevation of privilege'
-};
 export const categoriesByDfd: Record<Dfd, ThreatCategory[]> = {
   external_entity: ['S', 'R'],
   data_flow: ['T', 'I', 'D'],

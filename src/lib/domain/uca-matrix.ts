@@ -11,7 +11,6 @@ export function controllerConstraintCodes(data: Tables) {
     .sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id))
     .map((row, index) => [row.id, `SC-${index + 1}`]));
 }
-export const readable = (value: string) => value.replaceAll('_', ' ');
 export function contextPhrase(conditions: Row<'uca_context_conditions'>[], data: Tables, locale: Locale = 'en') {
   const m = getMessages(locale).domain.uca;
   if (!conditions.length) return m.anyContext;

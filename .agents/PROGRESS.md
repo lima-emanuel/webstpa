@@ -67,3 +67,10 @@
 - Updated ControlGraph and SystemNode for both palettes and localized zoom controls, connection descriptions, fallbacks, and badges. Localized and themed ContextMatrix and localized ProcessVariables.
 - Verification: clean `npm run check`, 85 passing unit tests, successful `/webstpa` build, and 15 focused Chromium/Firefox/WebKit tests, including the Portuguese analysis route walkthrough and unchanged English analysis tests.
 - Next: localize report previews, print and PDF, exercise the graph's scoped light capture, retire the legacy report display helpers, document the feature, and run the final test matrix.
+
+## 2026-12-09 17:39 BRT — Localized previews, print, and PDF
+
+- Localized all three report builders, the Reports route, attachment fields and captions, and the lazy PDF export. Added graph-only light capture and removed the obsolete English-only helpers in the domain modules after migrating their final callers.
+- Added Portuguese report unit assertions and a browser test that checks PDF image embedding and samples actual light node/background pixels in the print preview while the document stays dark.
+- Verification: zero errors or warnings in `npm run check`, 86 unit tests passed, and the `/webstpa` build succeeded. Two checks against the same pre-fix source reported `Property 'component' does not exist` because a STRIDE label name shadowed the link's variable array; renamed the label binding and verified. WebKit also normalizes filename spaces to underscores; the corrected browser assertion and all nine focused report tests pass across the three engines.
+- Next: finish the documentation, visual and responsive audit, and run the complete production test matrix.
