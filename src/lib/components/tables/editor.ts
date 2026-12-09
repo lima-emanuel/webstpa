@@ -21,5 +21,5 @@ export const value = (fields: Values, key: string) => String(fields[key] ?? '').
 export const selected = (fields: Values, key: string) => Array.isArray(fields[key]) ? fields[key] as string[] : [];
 export const options = <T extends { id: string }>(rows: T[], label: (row: T) => string): Option[] =>
   rows.map((row) => ({ value: row.id, label: label(row) }));
-export const choices = (values: readonly string[], label: (value: string) => string = (item) => item.replaceAll('_', ' ')): Option[] =>
+export const choices = <T extends string>(values: readonly T[], label: (value: T) => string): Option[] =>
   values.map((item) => ({ value: item, label: label(item) }));

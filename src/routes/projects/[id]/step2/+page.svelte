@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.svelte.js';
   import { uuidv7 } from 'uuidv7';
   import { type Connection, type XYPosition } from '@xyflow/svelte';
   import ControlGraph from '#lib/components/diagrams/ControlGraph.svelte';
   import { allowedLink, checkStructure, childName, componentName, linkKind, linkLabel, linkSignals, subcomponents, systemComponent, topKinds } from '#lib/domain/control-structure-checker.js';
   import { nextNumber, remove, upsert } from '#lib/domain/edits.js';
-  import { readable } from '#lib/domain/uca-matrix.js';
   import type { Row } from '#lib/domain/stpa-schema.js';
   import { useWorkspace } from '#lib/workspace.svelte.js';
   import ProcessVariables from '#lib/components/tables/ProcessVariables.svelte';
@@ -12,25 +12,27 @@
   import { choices, options, selected, value, type Editor } from '#lib/components/tables/editor.js';
 
   const workspace = useWorkspace();
+  const i18n = useI18n();
+  const m = $derived(i18n.m.step2);
   const data = $derived(workspace.current!.tables);
   const components = $derived(data.components.filter(systemComponent));
   const controllers = $derived(data.components.filter((row) => row.kind === 'controller'));
-  const checks = $derived(checkStructure(data));
+  const checks = $derived(checkStructure(data, i18n.locale));
   let editor = $state.raw<Editor>();
   let domain = $state<'components' | 'links' | 'actions' | 'variables' | 'responsibilities'>('components');
-  const tabs = [['components', 'Components'], ['links', 'Links'], ['actions', 'Control Actions'], ['variables', 'Variables & Values'], ['responsibilities', 'Responsibilities']] as const;
+  const tabs = $derived([['components', m.components], ['links', m.links], ['actions', m.actionsTab], ['variables', m.variablesTab], ['responsibilities', m.responsibilities]] as const);
 
   function editComponent(row?: Row<'components'>) {
     editor = {
-      title: row ? `Edit ${row.name}` : 'Add component',
+      title: row ? i18n.m.common.editRecord(row.name) : m.componentTitle,
       fields: [
-        { name: 'name', label: 'Component name', required: true },
-        ...(!row ? [{ name: 'kind', label: 'Component kind', kind: 'select' as const, options: choices(topKinds) }] : []),
-        { name: 'description', label: 'Description', kind: 'textarea' },
-        { name: 'is_human', label: 'Human component', kind: 'checkbox' },
-        { name: 'is_external', label: 'External component', kind: 'checkbox' },
-        { name: 'parent', label: 'Parent controller (external systems only)', kind: 'select',
-          options: [{ value: '', label: 'None' }, ...options(controllers, (item) => item.name)] }
+        { name: 'name', label: m.componentName, required: true },
+        ...(!row ? [{ name: 'kind', label: m.componentKind, kind: 'select' as const, options: choices(topKinds, (kind) => i18n.m.enums.componentKind[kind]) }] : []),
+        { name: 'description', label: i18n.m.common.description, kind: 'textarea' },
+        { name: 'is_human', label: m.human, kind: 'checkbox' },
+        { name: 'is_external', label: m.external, kind: 'checkbox' },
+        { name: 'parent', label: m.parent, kind: 'select',
+          options: [{ value: '', label: m.none }, ...options(controllers, (item) => item.name)] }
       ],
       initial: row ? { name: row.name, description: row.description, is_human: Boolean(row.is_human),
         is_external: Boolean(row.is_external), parent: row.parent_id ?? '' } : undefined,
@@ -40,7 +42,7 @@
         const is_human = fields.is_human ? 1 : 0;
         const is_external = fields.is_external || kind === 'external_system' ? 1 : 0;
         const parent_id = value(fields, 'parent') || null;
-        if (parent_id && kind !== 'external_system') throw new Error('Only external systems can be assigned a parent here.');
+        if (parent_id && kind !== 'external_system') throw new Error(m.externalParent);
         const position = tables.components.filter(systemComponent).length;
         const component: Row<'components'> = {
           id: row?.id ?? uuidv7(), project_id: project.id, parent_id,
@@ -50,15 +52,15 @@
         };
         upsert(tables, 'components', component);
         for (const child of tables.components.filter((item) => item.parent_id === component.id && !systemComponent(item))) {
-          upsert(tables, 'components', { ...child, name: childName(name, child.kind), is_human, is_external });
+          upsert(tables, 'components', { ...child, name: name === row?.name ? child.name : childName(name, child.kind, i18n.locale), is_human, is_external });
         }
         if (!row && (kind === 'controller' || kind === 'controlled_process')) {
           for (const childKind of subcomponents[kind]) {
             const childId = uuidv7();
             tables.components.push({ id: childId, project_id: project.id, parent_id: component.id,
-              name: childName(name, childKind), kind: childKind, is_human, is_external, dfd_kind: null, description: '', ui_json: '{}' });
+              name: childName(name, childKind, i18n.locale), kind: childKind, is_human, is_external, dfd_kind: null, description: '', ui_json: '{}' });
             if (kind === 'controlled_process') tables.process_variables.push({
-              id: uuidv7(), project_id: project.id, component_id: childId, name: readable(childKind)
+              id: uuidv7(), project_id: project.id, component_id: childId, name: i18n.m.enums.componentKind[childKind]
             });
           }
         }
@@ -74,16 +76,16 @@
     const signals = row ? linkSignals(data, row.id) : undefined;
     const endpoints = options(components, (item) => item.name);
     editor = {
-      title: row ? 'Edit link' : 'Add link',
+      title: row ? m.editLink : m.linkTitle,
       fields: [
         ...(!row ? [
-          { name: 'source', label: 'Source component', kind: 'select' as const, options: endpoints },
-          { name: 'target', label: 'Target component', kind: 'select' as const, options: endpoints }
+          { name: 'source', label: m.source, kind: 'select' as const, options: endpoints },
+          { name: 'target', label: m.target, kind: 'select' as const, options: endpoints }
         ] : []),
-        { name: 'label', label: 'Link label' },
-        { name: 'actions', label: 'Control actions', kind: 'multi', options: options(data.control_actions, (item) => `${item.name} · ${componentName(data, item.controller_id)}`) },
-        { name: 'variables', label: 'Process variables', kind: 'multi', options: options(data.process_variables, (item) => `${item.name} · ${componentName(data, item.component_id)}`) },
-        { name: 'boundary', label: 'Crosses a trust boundary', kind: 'checkbox' }
+        { name: 'label', label: m.linkLabel },
+        { name: 'actions', label: m.actions, kind: 'multi', options: options(data.control_actions, (item) => `${item.name} · ${componentName(data, item.controller_id, i18n.locale)}`) },
+        { name: 'variables', label: m.variables, kind: 'multi', options: options(data.process_variables, (item) => `${item.name} · ${componentName(data, item.component_id, i18n.locale)}`) },
+        { name: 'boundary', label: m.boundary, kind: 'checkbox' }
       ],
       initial: { source: connection?.source ?? row?.source_id ?? endpoints[0]?.value ?? '',
         target: connection?.target ?? row?.target_id ?? endpoints[1]?.value ?? '', label: row?.label ?? '',
@@ -94,15 +96,15 @@
         const target_id = row?.target_id ?? value(fields, 'target');
         const source = tables.components.find((item) => item.id === source_id);
         const target = tables.components.find((item) => item.id === target_id);
-        if (!row && (!source || !target || !allowedLink(source, target))) throw new Error('This directed connection is not allowed for these component types.');
+        if (!row && (!source || !target || !allowedLink(source, target))) throw new Error(m.invalidLink);
         if (!row && tables.component_links.some((item) => item.source_id === source_id && item.target_id === target_id)) {
-          throw new Error('These components already have a link in this direction.');
+          throw new Error(m.duplicateLink);
         }
         const id = row?.id ?? uuidv7();
         const actions = selected(fields, 'actions');
         const allowed = new Set(tables.control_actions.filter((item) => item.controller_id === source_id).map((item) => item.id));
         if (actions.some((action) => !allowed.has(action) && !signals?.actions.some((item) => item.id === action))) {
-          throw new Error('New control actions on this link must belong to its source controller.');
+          throw new Error(m.actionOwner);
         }
         upsert(tables, 'component_links', { id, project_id: project.id, source_id, target_id, dfd_kind: 'data_flow',
           label: value(fields, 'label'), ui_json: row?.ui_json ?? JSON.stringify({
@@ -130,11 +132,11 @@
   }
   function editAction(row?: Row<'control_actions'>) {
     editor = {
-      title: row ? 'Edit control action' : 'Add control action',
+      title: row ? m.editAction : m.actionTitle,
       fields: [
-        ...(!row ? [{ name: 'controller', label: 'Controller', kind: 'select' as const, options: options(controllers, (item) => item.name) }] : []),
-        { name: 'name', label: 'Action name', required: true },
-        { name: 'description', label: 'Description', kind: 'textarea' }
+        ...(!row ? [{ name: 'controller', label: i18n.m.common.controller, kind: 'select' as const, options: options(controllers, (item) => item.name) }] : []),
+        { name: 'name', label: m.actionName, required: true },
+        { name: 'description', label: i18n.m.common.description, kind: 'textarea' }
       ],
       initial: row ? { name: row.name, description: row.description } : undefined,
       save: (fields) => workspace.edit(({ tables, project }) => upsert(tables, 'control_actions', {
@@ -146,18 +148,18 @@
   }
   function editResponsibility(row?: Row<'responsibilities'>) {
     editor = {
-      title: row ? `Edit ${row.code}` : 'Add responsibility',
+      title: row ? i18n.m.common.editRecord(row.code) : m.responsibilityTitle,
       fields: [
-        { name: 'controller', label: 'Controller', kind: 'select', options: options(controllers, (item) => item.name) },
-        { name: 'description', label: 'Responsibility', kind: 'textarea', required: true },
-        { name: 'constraints', label: 'System-level safety constraints', kind: 'multi',
+        { name: 'controller', label: i18n.m.common.controller, kind: 'select', options: options(controllers, (item) => item.name) },
+        { name: 'description', label: m.responsibility, kind: 'textarea', required: true },
+        { name: 'constraints', label: m.constraints, kind: 'multi',
           options: options(data.safety_constraints, (item) => `${item.code} — ${item.description}`) }
       ],
       initial: row ? { controller: row.controller_id, description: row.description,
         constraints: data.responsibility_constraints.filter((item) => item.responsibility_id === row.id).map((item) => item.constraint_id) } : undefined,
       save: (fields) => workspace.edit(({ tables, project }) => {
         const description = value(fields, 'description');
-        if (!description) throw new Error('Enter a responsibility.');
+        if (!description) throw new Error(m.responsibilityRequired);
         const id = row?.id ?? uuidv7();
         const number = row?.sort_order ?? nextNumber(tables.responsibilities, 'R');
         upsert(tables, 'responsibilities', { id, project_id: project.id, controller_id: value(fields, 'controller'),
@@ -170,19 +172,19 @@
   }
 </script>
 
-<div class="module-intro"><div><h2>Control Structure</h2><p>Model components, directed links, control actions, and feedback.</p></div>
-  <div class="toolbar"><button class="secondary" disabled={components.length < 2} onclick={() => editLink()}>Add Link</button>
-    <button class="primary" onclick={() => editComponent()}>Add Component</button></div>
+<div class="module-intro"><div><h2>{m.title}</h2><p>{m.intro}</p></div>
+  <div class="toolbar"><button class="secondary" disabled={components.length < 2} onclick={() => editLink()}>{m.addLink}</button>
+    <button class="primary" onclick={() => editComponent()}>{m.addComponent}</button></div>
 </div>
 <div class="stack">
   <ControlGraph {data} onMove={moveNodes} onConnect={(connection) => editLink(undefined, connection)}
     onNode={(id) => editComponent(data.components.find((row) => row.id === id))}
     onLink={(id) => editLink(data.component_links.find((row) => row.id === id))} />
-  <details class="panel"><summary><strong>Sanity checker</strong> · {checks.length ? `${checks.length} items to review` : 'No issues detected'}</summary>
-    {#if checks.length}<ul class="issues">{#each checks as item}<li>{item}</li>{/each}</ul>{:else}<p class="muted">No missing links, signals, or responsibility references detected.</p>{/if}
+  <details class="panel"><summary><strong>{m.sanity}</strong> · {checks.length ? m.issueCount(i18n.formatNumber(checks.length), checks.length === 1) : m.noIssues}</summary>
+    {#if checks.length}<ul class="issues">{#each checks as item}<li>{item}</li>{/each}</ul>{:else}<p class="muted">{m.checksPassed}</p>{/if}
   </details>
   <section class="panel">
-    <div class="toolbar wrap" aria-label="Control structure records">
+    <div class="toolbar wrap" aria-label={m.records}>
       {#each tabs as [key, label] (key)}
         <button class={domain === key ? 'primary compact' : 'secondary compact'} aria-pressed={domain === key} onclick={() => domain = key}>{label}</button>
       {/each}
@@ -190,46 +192,45 @@
     <hr class="module-rule" />
     {#if domain === 'components'}
       <ul class="records">{#each components as row (row.id)}
-        <li><div class="record-content"><strong>{row.name}</strong> <span class="pill">{readable(row.kind)}</span>
-          {#if row.is_human}<span class="pill">Human</span>{/if}{#if row.is_external}<span class="pill">External</span>{/if}
+        <li><div class="record-content"><strong>{row.name}</strong> <span class="pill">{i18n.m.enums.componentKind[row.kind]}</span>
+          {#if row.is_human}<span class="pill">{i18n.m.graph.human}</span>{/if}{#if row.is_external}<span class="pill">{i18n.m.graph.external}</span>{/if}
           <p>{row.description}</p><small class="muted">{data.components.filter((item) => item.parent_id === row.id).map((item) => item.name).join(' · ')}</small>
-        </div><button class="secondary compact" onclick={() => editComponent(row)}>Edit</button></li>
+        </div><button class="secondary compact" onclick={() => editComponent(row)}>{i18n.m.common.edit}</button></li>
       {/each}</ul>
-      {#if !components.length}<p class="muted">No components yet.</p>{/if}
+      {#if !components.length}<p class="muted">{m.noComponents}</p>{/if}
     {:else if domain === 'links'}
       <ul class="records">{#each data.component_links as row (row.id)}
         {@const signals = linkSignals(data, row.id)}
-        <li><div class="record-content"><strong>{linkLabel(data, row)}</strong> <span class="pill">{linkKind(data, row)}</span>
-          {#if row.is_trust_boundary}<span class="pill attention">Trust boundary</span>{/if}
+        <li><div class="record-content"><strong>{linkLabel(data, row, i18n.locale)}</strong> <span class="pill">{i18n.m.enums.linkKind[linkKind(data, row)]}</span>
+          {#if row.is_trust_boundary}<span class="pill attention">{i18n.m.graph.trustBoundary}</span>{/if}
           <p>{row.label}</p><small>{[...signals.actions, ...signals.variables].map((item) => item.name).join(' · ')}</small>
-        </div><button class="secondary compact" onclick={() => editLink(row)}>Edit</button></li>
+        </div><button class="secondary compact" onclick={() => editLink(row)}>{i18n.m.common.edit}</button></li>
       {/each}</ul>
-      {#if !data.component_links.length}<p class="muted">No links yet.</p>{/if}
+      {#if !data.component_links.length}<p class="muted">{m.noLinks}</p>{/if}
     {:else if domain === 'actions'}
-      <div class="section-heading"><h3>Control actions</h3><button class="secondary compact" disabled={!controllers.length} onclick={() => editAction()}>Add Control Action</button></div>
+      <div class="section-heading"><h3>{m.actions}</h3><button class="secondary compact" disabled={!controllers.length} onclick={() => editAction()}>{m.addAction}</button></div>
       <ul class="records">{#each data.control_actions as row (row.id)}
-        <li><div class="record-content"><strong>{row.name}</strong><p>{row.description}</p><small class="muted">{componentName(data, row.controller_id)}</small></div>
-          <button class="secondary compact" onclick={() => editAction(row)}>Edit</button></li>
+        <li><div class="record-content"><strong>{row.name}</strong><p>{row.description}</p><small class="muted">{componentName(data, row.controller_id, i18n.locale)}</small></div>
+          <button class="secondary compact" onclick={() => editAction(row)}>{i18n.m.common.edit}</button></li>
       {/each}</ul>
-      {#if !data.control_actions.length}<p class="muted">No actions yet.</p>{/if}
+      {#if !data.control_actions.length}<p class="muted">{m.noActions}</p>{/if}
     {:else if domain === 'variables'}
       <ProcessVariables />
     {:else}
-      <div class="section-heading"><h3>Controller responsibilities</h3><button class="secondary compact" disabled={!controllers.length} onclick={() => editResponsibility()}>Add Responsibility</button></div>
+      <div class="section-heading"><h3>{m.controllerResponsibilities}</h3><button class="secondary compact" disabled={!controllers.length} onclick={() => editResponsibility()}>{m.addResponsibility}</button></div>
       <ul class="records">{#each data.responsibilities as row (row.id)}
         {@const constraints = data.responsibility_constraints.filter((item) => item.responsibility_id === row.id).map((item) => item.constraint_id)}
-        <li><div class="record-content"><span class="record-code">{row.code}</span> · {componentName(data, row.controller_id)}<p>{row.description}</p>
+        <li><div class="record-content"><span class="record-code">{row.code}</span> · {componentName(data, row.controller_id, i18n.locale)}<p>{row.description}</p>
           <small class="muted">{data.safety_constraints.filter((item) => constraints.includes(item.id)).map((item) => item.code).join(', ')}</small></div>
-          <button class="secondary compact" onclick={() => editResponsibility(row)}>Edit</button></li>
+          <button class="secondary compact" onclick={() => editResponsibility(row)}>{i18n.m.common.edit}</button></li>
       {/each}</ul>
-      {#if !data.responsibilities.length}<p class="muted">No responsibilities yet.</p>{/if}
+      {#if !data.responsibilities.length}<p class="muted">{m.noResponsibilities}</p>{/if}
     {/if}
   </section>
 </div>
 {#if editor}<RecordEditor {editor} close={() => editor = undefined} />{/if}
 
 <style>
-  .issues { padding-left: 1.35rem; margin: .65rem 0 0; list-style: disc; color: #664c20; }
+  .issues { padding-left: 1.35rem; margin: .65rem 0 0; list-style: disc; color: var(--issues-ink); }
   .module-rule { border: 0; border-top: 1px solid var(--line); margin: .8rem 0; }
-  .records .pill { text-transform: capitalize; }
 </style>

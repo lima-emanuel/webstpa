@@ -1,15 +1,18 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.svelte.js';
   import { uuidv7 } from 'uuidv7';
   import { useWorkspace } from '#lib/workspace.svelte.js';
   import { ucaTypes, type Row } from '#lib/domain/stpa-schema.js';
   import { nextNumber, remove, upsert } from '#lib/domain/edits.js';
-  import { computeMatrix, contextPhrase, contextVariables, controllerConstraintCodes, isCompleteContext, markContexts, readable, sameContext, ucaText, validContextFilters, type Context, type UcaType } from '#lib/domain/uca-matrix.js';
+  import { computeMatrix, contextPhrase, contextVariables, controllerConstraintCodes, isCompleteContext, markContexts, matrixLimit, sameContext, ucaText, validContextFilters, type Context, type UcaType } from '#lib/domain/uca-matrix.js';
   import ProcessVariables from '#lib/components/tables/ProcessVariables.svelte';
   import ContextMatrix from '#lib/components/tables/ContextMatrix.svelte';
   import RecordEditor from '#lib/components/tables/RecordEditor.svelte';
   import { choices, options, selected, value, type Editor, type Field, type Values } from '#lib/components/tables/editor.js';
 
   const workspace = useWorkspace();
+  const i18n = useI18n();
+  const m = $derived(i18n.m.step3);
   const data = $derived(workspace.current!.tables);
   const controllers = $derived(data.components.filter((item) => item.kind === 'controller' && !item.is_external));
   let controller = $state('');
@@ -59,20 +62,20 @@
     const rescope = origin === 'cell' && Boolean(existing) && !isCompleteContext(variables, position);
     const variableFields: Field[] = variables.map((variable) => ({
       name: variable.id, label: variable.name, kind: 'select',
-      options: [{ value: '', label: rescope ? 'Choose a value' : 'Any' }, ...options(variable.values, (item) => item.value)]
+      options: [{ value: '', label: rescope ? m.chooseValue : i18n.m.common.any }, ...options(variable.values, (item) => item.value)]
     }));
     const fields: Field[] = [
       ...(origin === 'rule' ? [
-        { name: 'type', label: 'UCA type', kind: 'select' as const, options: choices(ucaTypes) },
+        { name: 'type', label: m.ucaType, kind: 'select' as const, options: choices(ucaTypes, (type) => i18n.m.enums.ucaType[type]) },
         ...variableFields
       ] : [{
-        name: 'hazardous', label: 'Mark cell as', kind: 'select' as const,
-        options: [{ value: '1', label: 'Hazardous' }, { value: '0', label: 'Not hazardous' }]
+        name: 'hazardous', label: m.markCellAs, kind: 'select' as const,
+        options: [{ value: '1', label: m.hazardous }, { value: '0', label: m.notHazardous }]
       }, ...(rescope ? variableFields : [])]),
-      { name: 'hazards', label: 'Linked hazards (required for a hazardous mark)', kind: 'multi',
+      { name: 'hazards', label: m.hazards, kind: 'multi',
         options: options(data.hazards, (item) => `${item.code} — ${item.description}`) },
-      { name: 'description', label: 'Analysis notes', kind: 'textarea' },
-      { name: 'override', label: 'Controller safety constraint override (optional)', kind: 'textarea' }
+      { name: 'description', label: m.notes, kind: 'textarea' },
+      { name: 'override', label: m.override, kind: 'textarea' }
     ];
     const initial: Values = {
       ...(rescope ? validContextFilters(variables, position) : position),
@@ -81,19 +84,19 @@
       description: existing?.description ?? '', override: existing?.safety_constraint_override ?? ''
     };
     editor = {
-      title: rescope ? `Re-scope ${existing!.code}` : existing ? `Edit ${existing.code}` : origin === 'rule' ? 'Add unsafe action rule' : 'Mark context cell',
-      message: rescope ? 'Choose one value for every variable to place this mark back in the matrix.' :
-        origin === 'cell' ? `${readable(type ?? existing!.uca_type)} · ${contextPhrase(Object.entries(position).map(([variable_id, value_id]) =>
-        ({ uca_id: '', variable_id, value_id })), data)}` : 'Choose Any for a variable to match all its values.',
+      title: rescope ? m.rescope(existing!.code) : existing ? i18n.m.common.editRecord(existing.code) : origin === 'rule' ? m.addEditor : m.markEditor,
+      message: rescope ? m.rescopeHint :
+        origin === 'cell' ? `${i18n.m.enums.ucaType[type ?? existing!.uca_type]} · ${contextPhrase(Object.entries(position).map(([variable_id, value_id]) =>
+        ({ uca_id: '', variable_id, value_id })), data, i18n.locale)}` : m.anyHint,
       fields, initial,
       save: (fields) => workspace.edit(({ tables, project }) => {
-        if (existing && !tables.ucas.some((row) => row.id === existing.id)) throw new Error('This mark no longer exists.');
+        if (existing && !tables.ucas.some((row) => row.id === existing.id)) throw new Error(m.markMissing);
         const is_hazardous = origin === 'rule' || value(fields, 'hazardous') === '1' ? 1 : 0;
         const uca_type = (origin === 'rule' ? value(fields, 'type') : type ?? existing?.uca_type) as UcaType;
         const hazards = is_hazardous ? selected(fields, 'hazards') : [];
-        if (is_hazardous && !hazards.length) throw new Error('Link at least one hazard to a hazardous mark.');
+        if (is_hazardous && !hazards.length) throw new Error(m.linkHazard);
         if (existing?.is_hazardous && !is_hazardous && tables.loss_scenario_requirements.some((row) => row.uca_id === existing.id)) {
-          throw new Error('Remove its loss scenarios before changing this mark to not hazardous.');
+          throw new Error(m.removeScenarios);
         }
         let context = position;
         if (origin === 'rule' || rescope) {
@@ -102,14 +105,14 @@
         }
         if (origin === 'cell') {
           if (!isCompleteContext(contextVariables(tables, currentController), context)) {
-            throw new Error('Choose a current value for every context variable.');
+            throw new Error(m.needCompleteContext);
           }
           if (!existing || rescope) {
             const currentContexts = markContexts(tables);
             if (tables.ucas.some((row) => row.id !== existing?.id && row.origin === 'cell' &&
                 row.controller_id === currentController && row.control_action_id === currentAction && row.uca_type === uca_type &&
                 sameContext(currentContexts.get(row.id) ?? {}, context))) {
-              throw new Error('This context cell already has a mark.');
+              throw new Error(m.duplicateCell);
             }
           }
         }
@@ -139,46 +142,46 @@
   }
 </script>
 
-<div class="module-intro"><div><h2>Unsafe Control Actions</h2><p>Classify unsafe actions across contexts and derive controller safety constraints.</p></div>
-  <button class="primary" disabled={!actionId || !data.hazards.length} onclick={() => editMark('rule')}>Add Rule</button></div>
+<div class="module-intro"><div><h2>{m.title}</h2><p>{m.intro}</p></div>
+  <button class="primary" disabled={!actionId || !data.hazards.length} onclick={() => editMark('rule')}>{m.addRule}</button></div>
 <section class="panel stack">
   <div class="toolbar wrap">
-    <label class="field">Controller<select value={controllerId} onchange={(event) => { controller = event.currentTarget.value; action = ''; filters = {}; page = 0; }}>
+    <label class="field">{i18n.m.common.controller}<select value={controllerId} onchange={(event) => { controller = event.currentTarget.value; action = ''; filters = {}; page = 0; }}>
       {#each controllers as item (item.id)}<option value={item.id}>{item.name}</option>{/each}</select></label>
-    <label class="field">Control action<select value={actionId} onchange={(event) => { action = event.currentTarget.value; page = 0; }}>
+    <label class="field">{m.controlAction}<select value={actionId} onchange={(event) => { action = event.currentTarget.value; page = 0; }}>
       {#each actions as item (item.id)}<option value={item.id}>{item.name}</option>{/each}</select></label>
   </div>
-  <details><summary>Manage variables and values</summary><div class="filter-list"><ProcessVariables /></div></details>
+  <details><summary>{m.manageVariables}</summary><div class="filter-list"><ProcessVariables /></div></details>
   {#if !actionId}
-    <p class="muted">Add an internal controller and a control action in Step 2 to generate the context matrix.</p>
+    <p class="muted">{m.noAction}</p>
   {:else}
-    {#if !data.hazards.length}<p class="callout">Add a hazard in Step 1 before making a hazardous mark.</p>{/if}
+    {#if !data.hazards.length}<p class="callout">{m.needHazard}</p>{/if}
     {#if outOfSync.length}
       <div class="callout">
-        <p role="status">The context variables changed. These cell marks are not shown in the matrix until you choose their new context.</p>
+        <p role="status">{m.scopeChanged}</p>
         <div class="toolbar wrap">
           {#each outOfSync as row (row.id)}
-            <button class="secondary compact" onclick={() => editMark('cell', row.uca_type, undefined, row)}>Re-scope {row.code}</button>
+            <button class="secondary compact" onclick={() => editMark('cell', row.uca_type, undefined, row)}>{m.rescope(row.code)}</button>
           {/each}
         </div>
       </div>
     {/if}
     {#if variables.length}
-      <details><summary>Filter context variables</summary>
+      <details><summary>{m.filter}</summary>
         <div class="toolbar wrap filter-list">{#each variables as variable (variable.id)}
           <label class="field">{variable.name}<select value={filters[variable.id] ?? ''} onchange={(event) => {
             filters = validContextFilters(variables, { ...filters, [variable.id]: event.currentTarget.value }); page = 0;
-          }}><option value="">Any</option>{#each variable.values as item (item.id)}<option value={item.id}>{item.value}</option>{/each}</select></label>
+          }}><option value="">{i18n.m.common.any}</option>{#each variable.values as item (item.id)}<option value={item.id}>{item.value}</option>{/each}</select></label>
         {/each}</div>
       </details>
     {/if}
-    {#if loading}<p role="status">Computing contexts…</p>
+    {#if loading}<p role="status">{m.loading}</p>
     {:else if matrix}
-      {#if matrix.guarded}<p class="callout">There are {matrix.total} contexts. Results above 2,000 are paginated; use the filters to narrow the matrix.</p>{/if}
-      {#if matrix.rows.length}<ContextMatrix {matrix} select={selectCell} />{:else}<p class="muted">No contexts match these filters.</p>{/if}
+      {#if matrix.guarded}<p class="callout">{m.guarded(i18n.formatNumber(BigInt(matrix.total)), i18n.formatNumber(matrixLimit))}</p>{/if}
+      {#if matrix.rows.length}<ContextMatrix {matrix} select={selectCell} />{:else}<p class="muted">{m.noMatches}</p>{/if}
       {#if matrix.guarded}
-        <div class="toolbar"><button class="secondary compact" disabled={!matrix.page} onclick={() => page = matrix!.page - 1}>Previous</button>
-          <span>Page {matrix.page + 1}</span><button class="secondary compact" disabled={!matrix.hasNext} onclick={() => page = matrix!.page + 1}>Next</button>
+        <div class="toolbar"><button class="secondary compact" disabled={!matrix.page} onclick={() => page = matrix!.page - 1}>{i18n.m.common.previous}</button>
+          <span>{m.page(i18n.formatNumber(matrix.page + 1))}</span><button class="secondary compact" disabled={!matrix.hasNext} onclick={() => page = matrix!.page + 1}>{i18n.m.common.next}</button>
         </div>
       {/if}
     {/if}
@@ -186,13 +189,13 @@
 </section>
 {#if actionId}
   <section class="panel">
-    <div class="section-heading"><h3>Marks and controller safety constraints</h3></div>
-    {#if !marks.length}<p class="muted">No rules or cells marked for this action.</p>{/if}
+    <div class="section-heading"><h3>{m.marks}</h3></div>
+    {#if !marks.length}<p class="muted">{m.noMarks}</p>{/if}
     <ul class="records">{#each marks as row (row.id)}
-      <li><div class="record-content"><span class="record-code">{row.code}</span> · {row.is_hazardous ? 'Hazardous' : 'Not hazardous'}
-        <p>{ucaText(row, data)}</p>{#if row.description}<p class="record-meta">{row.description}</p>{/if}
-        {#if row.is_hazardous}<p class="record-meta"><strong>{constraintCodes.get(row.id)}</strong> · {ucaText(row, data, true)}</p>{/if}
-      </div><button class="secondary compact" onclick={() => editMark(row.origin, row.uca_type, undefined, row)}>Edit</button></li>
+      <li><div class="record-content"><span class="record-code">{row.code}</span> · {row.is_hazardous ? m.hazardous : m.notHazardous}
+        <p>{ucaText(row, data, false, i18n.locale)}</p>{#if row.description}<p class="record-meta">{row.description}</p>{/if}
+        {#if row.is_hazardous}<p class="record-meta"><strong>{constraintCodes.get(row.id)}</strong> · {ucaText(row, data, true, i18n.locale)}</p>{/if}
+      </div><button class="secondary compact" onclick={() => editMark(row.origin, row.uca_type, undefined, row)}>{i18n.m.common.edit}</button></li>
     {/each}</ul>
   </section>
 {/if}

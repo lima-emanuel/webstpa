@@ -24,7 +24,8 @@ export const resources = {
   application: 'Application', interface_io: 'Interface I/O', memory: 'Memory',
   operating_system: 'Operating system', physical_link: 'Physical link', processor: 'Processor', storage: 'Storage'
 };
-const resource = z.enum(Object.keys(resources) as [keyof typeof resources, ...(keyof typeof resources)[]]);
+export const resourceIds = ['application', 'interface_io', 'memory', 'operating_system', 'physical_link', 'processor', 'storage'] as const;
+const resource = z.enum(resourceIds);
 export const requirementTables = {
   safety: 'loss_scenario_requirements', security: 'stride_requirements',
   business: 'business_requirements', consolidated_resource: 'consolidated_resource_requirements'

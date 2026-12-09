@@ -570,3 +570,60 @@ test.describe('browser preference defaults', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('uses Brazilian Portuguese throughout the analysis routes and their generated text', async ({ page }) => {
+  await ready(page);
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+  await page.getByRole('button', { name: 'Novo projeto', exact: true }).click();
+  await dialog(page).getByLabel('Nome do projeto').fill('Análise de teste');
+  await dialog(page).getByRole('button', { name: 'Criar projeto', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Análise de teste', exact: true })).toBeVisible();
+  await expect(body(page).getByText('Ainda não há perdas.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Adicionar perda', exact: true }).click();
+  await dialog(page).getByLabel('Descrição').fill('Perda de fluxo');
+  await dialog(page).getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(body(page).getByText('Perda de fluxo', { exact: true })).toBeVisible();
+
+  const { file } = sampleProject();
+  await dropProject(page, 'fixture.stpa', JSON.stringify(file));
+  await expect(page.getByRole('heading', { name: file.project.name, exact: true })).toBeVisible();
+  await dropProject(page, 'fixture.stpa', JSON.stringify(file));
+  await dialog(page).getByRole('button', { name: 'Importar como cópia' }).click();
+  await expect(page.getByRole('heading', { name: `${file.project.name} (cópia)`, exact: true })).toBeVisible();
+
+  const modules = page.getByRole('navigation', { name: 'Módulos de análise' });
+  await page.getByRole('button', { name: 'Tema escuro' }).click();
+  await modules.getByRole('link', { name: '2. Estrutura de controle', exact: true }).click();
+  const graph = page.getByRole('region', { name: 'Diagrama da estrutura de controle' });
+  await expect(graph.locator('.svelte-flow')).toHaveClass(/\bdark\b/);
+  await expect(graph.getByRole('button', { name: 'Ampliar', exact: true })).toBeVisible();
+  await expect(graph.locator('.system-node[data-kind="controller"]').first()).toHaveCSS('background-color', 'rgb(25, 59, 53)');
+  await page.getByText('Verificação de consistência', { exact: true }).click();
+  await expect(body(page).getByText('Secondary: nenhuma ação de controle definida.', { exact: true })).toBeVisible();
+
+  await modules.getByRole('link', { name: '3. Ações de controle inseguras', exact: true }).click();
+  const matrix = page.getByRole('region', { name: 'Matriz de contexto das ações de controle inseguras' });
+  await expect(matrix.getByRole('columnheader', { name: 'Não fornecida', exact: true })).toBeVisible();
+  await expect(body(page).getByText(/Controller não fornece Open valve/)).toBeVisible();
+
+  await modules.getByRole('link', { name: '4. Cenários de perda', exact: true }).click();
+  await page.getByRole('button', { name: /Exibir cenários gerados/ }).click();
+  await expect(body(page).getByText(/falha ao enviar uma ação de controle ou receber realimentação/)).toBeVisible();
+
+  await modules.getByRole('link', { name: 'Rastreabilidade', exact: true }).click();
+  await expect(page.getByRole('columnheader', { name: 'Perda', exact: true })).toBeVisible();
+  await modules.getByRole('link', { name: 'STRIDE', exact: true }).click();
+  await page.getByRole('button', { name: 'Exibir modelos de ameaça' }).click();
+  await expect(body(page).getByText(/Adulteração — O fluxo de dados/)).toBeVisible();
+
+  await modules.getByRole('link', { name: 'Negócio', exact: true }).click();
+  await expect(body(page).getByRole('heading', { name: 'Requisitos de negócio', exact: true })).toBeVisible();
+  await modules.getByRole('link', { name: 'Recursos e conflitos', exact: true }).click();
+  await expect(page.getByLabel('Recurso compartilhado').locator('option:checked')).toHaveText('Aplicação');
+  await expect(body(page).getByRole('heading', { name: 'Segurança operacional', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await expect(body(page).getByRole('heading', { name: 'Recursos e conflitos', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
+  await expect(body(page).getByRole('heading', { name: 'Resources & Conflicts', exact: true })).toBeVisible();
+});

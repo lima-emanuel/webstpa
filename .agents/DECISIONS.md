@@ -95,3 +95,11 @@
 **Decision:** Use a synchronous head bootstrap followed by Svelte context controllers. Keep interactive preferences outside the live status group. Put dark CSS overrides in non-print media so the original light variables remain the single source of truth for printing.
 
 **Rationale:** This avoids theme flashes, preserves the document's locale metadata, and leaves portable project data and storage leases untouched. Browsers that block preference storage still support an in-memory selection.
+
+## 2026-12-09 17:32 BRT — Localize interactive analysis without changing model keys
+
+**Context:** STPA, STRIDE, traceability, business, and resource views display machine identifiers, generated prose, and labels with distinct localization needs.
+
+**Decision:** Keep control values, resource IDs, record codes, and project text canonical while using typed dictionaries and explicit templates for visible text. Keep graph node initialization independent of language and color changes; use a scoped palette for XYFlow, including a light-only capture option.
+
+**Rationale:** Switching preferences does not remount the analysis or discard graph interaction state. Explicit labels avoid grammatical concatenation, and the report can capture readable light nodes and edges without changing the application theme.

@@ -60,3 +60,10 @@
 - Localized the workspace shell, dashboard, project navigation, search, methodology captions, and shared dialog controls. Updated the Playwright fixture to apply browser locale and color scheme to persistent profiles.
 - Verification: `npm run check` is clean, all 85 unit tests pass, and the `/webstpa` build passes. The first type check caught Intl's numeric-string typing; the helper now uses its supported numeric input type. Nine focused browser tests pass across Chromium, Firefox, and WebKit.
 - The build retains the standard Vite warning for the existing large PDF/font chunks; offline precaching and the build both succeed. Next: finish the analysis routes, graph and matrix styling, and report export.
+
+## 2026-12-09 17:32 BRT — Localized analysis routes and diagram/matrix styling
+
+- Localized Step 1–4, Traceability, STRIDE, Business, and Resources & Conflicts, including generated analysis, menus, validation, summaries, and editor labels. Migrated option callers to explicit typed formatters and kept the seven resource IDs in their original order.
+- Updated ControlGraph and SystemNode for both palettes and localized zoom controls, connection descriptions, fallbacks, and badges. Localized and themed ContextMatrix and localized ProcessVariables.
+- Verification: clean `npm run check`, 85 passing unit tests, successful `/webstpa` build, and 15 focused Chromium/Firefox/WebKit tests, including the Portuguese analysis route walkthrough and unchanged English analysis tests.
+- Next: localize report previews, print and PDF, exercise the graph's scoped light capture, retire the legacy report display helpers, document the feature, and run the final test matrix.
