@@ -155,16 +155,24 @@ test('exports and atomically restores a SQLite workspace backup', async ({ page,
   await expect(page.getByText('Not saved to file')).toBeVisible();
 });
 
-test('loads examples, edits STPA, STRIDE and conflicts, and exports all reports offline', async ({ page, context }) => {
+test('loads examples, edits STPA, STRIDE and conflicts, and exports all reports offline', async ({ page, context, browserName, baseURL }) => {
   await fileFallback(context);
+  const versionUrl = new URL('_app/version.json', baseURL);
+  const offlineVersionError = `/${versionUrl.host}${versionUrl.pathname} due to access control checks.`;
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  let offline = false;
+  page.on('pageerror', (error) => {
+    // WebKit reports SvelteKit's handled deployment check as a page error when offline.
+    if (offline && browserName === 'webkit' && error.message === offlineVersionError) return;
+    errors.push(error.message);
+  });
   await ready(page);
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then((registration) =>
     Boolean(registration?.active)))).toBe(true);
   await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await context.setOffline(true);
+  offline = true;
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
 
