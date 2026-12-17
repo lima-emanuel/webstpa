@@ -463,6 +463,16 @@ export interface Messages {
     openProject: string;
     backup: string;
     resources: string;
+    guide: string;
+    closeGuide: string;
+    collapseSidebar: string;
+    expandSidebar: string;
+    contents: string;
+    searchGuide: string;
+    noTopics: string;
+    related: string;
+    backToArticle: string;
+    caution: string;
     methodology: string;
     about: string;
     privacy: string;

@@ -119,3 +119,11 @@
 **Decision:** Resolve editor labels from a reactive factory but initialize draft values only when opening a record. Use the existing error mapping to present known serialized Zod issues and keep unknown failures readable. Tune dark control borders and mobile header spacing based on the final visual and contrast audit.
 
 **Rationale:** Open dialogs switch language without discarding unsaved work, and project metadata errors use the active language without changing the validation or persistence contracts.
+
+## 2026-12-17 15:26 BRT — Keep the guide separate from analysis messages
+
+**Context:** Both languages must cover the same tasks without translating project data or routing away from an editor.
+
+**Decision:** Use a shared typed outline, related topics and structured bilingual articles. Keep only shell labels in Messages. Search the active edition locally with normalized accents.
+
+**Rationale:** Unlike URLs or raw HTML, stable IDs and text blocks support hash routing, escaped rendering, offline access and structural parity checks without adding manual text to the database worker.

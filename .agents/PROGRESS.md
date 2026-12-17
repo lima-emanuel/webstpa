@@ -82,3 +82,9 @@
 - Final verification: `npm run check` reported zero errors and warnings; `npm run test:unit` passed all 86 tests; `BASE_PATH=/webstpa npm run build` succeeded, with 71 precache entries and a byte-identical hash fallback. The pre-existing Vite large-chunk advisory for PDF code/fonts is non-failing.
 - The full production Playwright suite passed 58 tests in Chromium, Firefox, and WebKit. The only two skips are the expected Firefox/WebKit skips for the Chromium-native file handle test. Reviewed screenshots of all nine dark analysis routes and shared editor chrome; verified no horizontal page overflow at 375px, checked 28 dark text/control contrast pairs, and inspected a real Portuguese PDF with a light graph.
 - No failing checks or required implementation steps remain. No changes to the examples, methodology PNGs, SQLite migration, or build configuration. Local commits only; no push or deployment.
+
+## 2026-12-17 15:26 BRT — Guide content
+
+- Added the bilingual guide and search in src/lib/guide, localized controls in src/lib/i18n and content checks in tests/guide.test.ts. Six stages, 46 topics per language.
+- npm run check: clean. Focused guide and i18n suites: 28 passed.
+- Next: mount the guide and collapsible navigation, then verify workflows and responsive behavior.
