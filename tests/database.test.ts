@@ -5,7 +5,7 @@ import { uuidv7 } from 'uuidv7';
 import { databaseVersion, getFileLinkGeneration, initializeDatabase } from '../src/lib/db/migrations';
 import initial from '../src/lib/db/migrations/001_initial.sql?raw';
 import { backupLimit, readBackupProjects, restoreProjects, validateBackupBytes } from '../src/lib/db/repositories/backup';
-import { deleteProject, insertProject, readProject, saveProject, searchRequirements } from '../src/lib/db/repositories/projects';
+import { deleteProject, insertProject, readProject, saveProject, searchRequirements, writeImportedProject } from '../src/lib/db/repositories/projects';
 import { remove } from '../src/lib/domain/edits';
 import { parseProject, requirementTables, rowKey, tables, type RecordRow, type Table } from '../src/lib/domain/stpa-schema';
 import { sampleProject, sampleRequirements } from './test-data';
@@ -194,6 +194,31 @@ test('rolls back both projects and link generation if replacement cannot commit'
   expect(readProject(db, file.project.id)?.project).toEqual(file.project);
   expect(readProject(db, incoming.project.id)).toBeUndefined();
   expect(getFileLinkGeneration(db)).toBe(generation);
+});
+
+test('only overwrites the exact confirmed local project and revision', () => {
+  const { file } = sampleProject();
+  const other = sampleProject().file;
+  insertProject(db, file);
+  insertProject(db, other);
+  const incoming = structuredClone(file);
+  incoming.project.name = 'Incoming project name';
+  const edited = structuredClone(file);
+  edited.project.name = 'New local name';
+  const current = saveProject(db, edited, file.project.updated_at);
+
+  expect(writeImportedProject(db, incoming, { overwrite: file.project })).toEqual({ status: 'changed', target: current });
+  expect(writeImportedProject(db, incoming, { overwrite: other.project })).toEqual({ status: 'changed', target: current });
+  expect(readProject(db, file.project.id)?.project).toEqual(current);
+
+  const confirmed = writeImportedProject(db, incoming, { overwrite: current });
+  expect(confirmed).toMatchObject({ status: 'imported', project: { name: 'Incoming project name', id: current.id } });
+  expect(readProject(db, current.id)?.project.updated_at).not.toBe(current.updated_at);
+  expect(readProject(db, other.project.id)?.project).toEqual(other.project);
+
+  deleteProject(db, current.id);
+  expect(writeImportedProject(db, incoming, { overwrite: current })).toEqual({ status: 'changed', target: undefined });
+  expect(readProject(db, current.id)).toBeUndefined();
 });
 
 test.each(['insulin-pump-smartphone', 'small-satellite-system', 'drone-landing-system', 'medical-ventilator'])(

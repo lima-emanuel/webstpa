@@ -128,3 +128,10 @@
 - Added SQLite tests for migration stability, version 1 and 2 restore, rejected backups, and transactional rollback. Updated workspace sequencing tests and added Chromium coverage that rejects IndexedDB deletion, reopens a same-revision project, and verifies Save leaves the old file unchanged.
 - Type checks, all 93 unit tests, the /webstpa build, and the Chromium backup, native-handle reuse, and failed-cleanup tests pass. The new browser test initially hit a Chromium protocol error issuing a reload immediately after hash navigation; reopening the dashboard before reselecting the project resolved it. The sandbox denied default loopback binding; the browser run used approved local execution.
 - Next: bind duplicate overwrite confirmation to the matched local revision and verify both locales.
+
+## 2026-12-17 17:58 BRT — Identify and verify the duplicate overwrite target (security audit F2)
+
+- Updated workspace.svelte.ts, the project repository, and the worker to bind overwrite to the displayed record and reject stale or missing matches. The shell and both catalogs distinguish the local and incoming projects, including their shared ID and revisions. Cancel and Copy remain available when a target disappears.
+- Verified SQLite rejects stale and mismatched confirmations and changes only the displayed project after reconfirmation. Workspace tests also ensure a queued second confirmation cannot accept a target it did not display. The browser regression checks both languages, Cancel, fresh copy ID, and confirmed replacement while another project is selected.
+- npm run check passed without diagnostics; all 95 unit tests passed. The /webstpa production build passed with the existing large-chunk advisory, 71 precache entries, and a byte-identical hash fallback. The bilingual import regression passed in Chromium and Firefox. The full three-browser run is in progress.
+- Next: finish the browser matrix and verify the file-write boundary during lock handoff.

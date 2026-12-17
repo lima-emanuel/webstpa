@@ -251,12 +251,28 @@
 
 {#if dragging}<div class="drop-screen"><Icon name="upload" size={40} /><strong>{m.drop}</strong></div>{/if}
 {#if workspace.duplicate}
+  {@const { target, snapshot, targetChanged } = workspace.duplicate}
   <Modal title={m.duplicate} close={() => workspace.run(() => resolveDuplicate('cancel'))}>
     {#if workspace.error}<p class="callout error" role="alert">{workspace.error}</p>{/if}
-    <p>{m.duplicateDescription}</p>
+    {#if target}
+      <p>{m.duplicateDescription}</p>
+      {#if targetChanged}<p class="callout" role="status">{m.duplicateTargetChanged}</p>{/if}
+    {:else}
+      <p class="callout" role="status">{m.duplicateTargetRemoved}</p>
+    {/if}
+    <dl class="break">
+      <dt>{m.duplicateId}</dt>
+      <dd><code>{snapshot.project.id}</code></dd>
+      {#if target}
+        <dt>{m.duplicateLocal}</dt>
+        <dd><strong>{target.name}</strong><br />{m.duplicateRevision}: <time datetime={target.updated_at}>{target.updated_at}</time></dd>
+      {/if}
+      <dt>{m.duplicateIncoming}</dt>
+      <dd><strong>{snapshot.project.name}</strong><br />{m.duplicateRevision}: <time datetime={snapshot.project.updated_at}>{snapshot.project.updated_at}</time></dd>
+    </dl>
     <div class="dialog-actions">
       <button class="secondary" disabled={busy} onclick={() => workspace.run(() => resolveDuplicate('cancel'))}>{i18n.m.common.cancel}</button>
-      <button class="danger subtle" disabled={busy} onclick={() => workspace.run(() => resolveDuplicate('overwrite'))}>{m.overwrite}</button>
+      {#if target}<button class="danger subtle" disabled={busy} onclick={() => workspace.run(() => resolveDuplicate('overwrite'))}>{m.overwrite}</button>{/if}
       <button class="primary" disabled={busy} onclick={() => workspace.run(() => resolveDuplicate('copy'))}>{m.importCopy}</button>
     </div>
   </Modal>

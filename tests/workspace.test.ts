@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { forgetFileLink, getFileLink, writeProjectFile } from '../src/lib/domain/file-io';
 import { Workspace } from '../src/lib/workspace.svelte';
+import type { WorkerApi } from '../src/lib/db/worker';
 import { sampleProject } from './test-data';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn().mockResolvedValue(undefined) }));
@@ -21,7 +22,8 @@ async function workspaceFixture() {
     list: vi.fn().mockResolvedValue([file.project]),
     restore: vi.fn().mockResolvedValue([file.project]),
     get: vi.fn().mockResolvedValue(file),
-    fileLinkGeneration: vi.fn().mockResolvedValue('test-generation')
+    fileLinkGeneration: vi.fn().mockResolvedValue('test-generation'),
+    importProject: vi.fn<WorkerApi['importProject']>()
   };
   workspace.status = 'ready';
   workspace.list = [file.project];
@@ -97,4 +99,24 @@ test('localizes workspace notices, worker errors, and rejected operations', asyn
   locale = 'en';
   expect(workspace.notice).toBe('Project file saved.');
   expect(workspace.error).toBe('This tab does not own the local workspace.');
+});
+
+test('refreshes a changed duplicate target without accepting queued confirmations', async () => {
+  const { workspace, api, file } = await workspaceFixture();
+  const incoming = structuredClone(file);
+  incoming.project.name = 'Incoming';
+  const updated = { ...file.project, name: 'Updated local project', updated_at: '2026-12-17T12:00:00Z' };
+  api.importProject
+    .mockResolvedValueOnce({ status: 'changed', target: updated })
+    .mockResolvedValueOnce({ status: 'imported', project: incoming.project });
+  await workspace.import(incoming);
+  expect(workspace.duplicate?.target).toEqual(file.project);
+
+  await Promise.all([workspace.resolveDuplicate('overwrite'), workspace.resolveDuplicate('overwrite')]);
+  expect(api.importProject).toHaveBeenCalledExactlyOnceWith(incoming, { overwrite: file.project }, ' (copy)');
+  expect(workspace.duplicate).toMatchObject({ snapshot: incoming, target: updated, targetChanged: true });
+
+  await workspace.resolveDuplicate('overwrite');
+  expect(api.importProject).toHaveBeenLastCalledWith(incoming, { overwrite: updated }, ' (copy)');
+  expect(workspace.duplicate).toBeUndefined();
 });

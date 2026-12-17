@@ -175,3 +175,11 @@
 **Decision:** Initialize a deployment-local file-link generation with migration 002 and rotate it in the same transaction that replaces the projects. Require the generation on IndexedDB reads, including revision-only records. Ignore pre-migration links rather than trusting associations that cannot be verified. Continue accepting schema-validated version 1 backups and never restore a generation from backup metadata.
 
 **Rationale:** A successful commit revokes the old association, including across reload and failed cleanup, whereas a failed restore leaves both the generation and its links intact. Best-effort IndexedDB deletion remains useful for housekeeping but no longer gates safe file selection.
+
+## 2026-12-17 17:58 BRT — Confirm the specific local import target (F2)
+
+**Context:** The currently selected project can differ from the ID matched by an import. A previously displayed local revision can change before the worker handles confirmation.
+
+**Decision:** Display the local and incoming names and exact revision timestamps separately, with their shared ID. Retain the displayed local record and compare it with the current row inside the overwrite transaction. If the row changed, return the new target without writing and require a new Overwrite; if it disappeared, keep only Copy and Cancel.
+
+**Rationale:** Reading a fresh revision in the UI alone would leave a gap before the write. Keeping the check with the mutation ensures consent applies to the displayed row, not the selected project or the incoming name.

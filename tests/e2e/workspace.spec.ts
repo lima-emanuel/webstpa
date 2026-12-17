@@ -89,7 +89,8 @@ test('round-trips project files across profiles and handles copy and overwrite',
   await create(page, 'Portable analysis');
   await addLoss(page, 'Origin loss description.');
   const exported = await download(page, page.getByRole('button', { name: 'Save As', exact: true }));
-  expect(JSON.parse(exported.buffer.toString()).tables.losses).toHaveLength(1);
+  const original = JSON.parse(exported.buffer.toString());
+  expect(original.tables.losses).toHaveLength(1);
   await expect(page.getByText('File up to date')).toBeVisible();
 
   const second = await newProfile();
@@ -101,14 +102,45 @@ test('round-trips project files across profiles and handles copy and overwrite',
     await expect(open).toBeEnabled();
     await upload(target, open, exported);
     await expect(target.getByText('Origin loss description.')).toBeVisible();
-    await upload(target, open, exported);
-    await dialog(target).getByRole('button', { name: 'Import as a Copy' }).click();
-    await expect(target.getByRole('heading', { name: 'Portable analysis (copy)' })).toBeVisible();
-    await upload(target, open, exported);
-    await dialog(target).getByRole('button', { name: 'Overwrite Existing Project' }).click();
-    await expect(target.getByRole('heading', { name: 'Portable analysis', exact: true })).toBeVisible();
     await target.getByRole('link', { name: 'Projects', exact: true }).click();
-    await expect(target.getByRole('link', { name: 'Portable analysis (copy)', exact: true })).toBeVisible();
+    await create(target, 'Another selected project');
+    const selected = target.url();
+    const incoming = structuredClone(original);
+    incoming.project.name = 'Renamed portable analysis';
+    incoming.project.updated_at = '2025-03-06T12:34:56.789Z';
+    const renamed = { ...exported, buffer: Buffer.from(JSON.stringify(incoming)) };
+
+    await target.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+    await upload(target, target.getByRole('button', { name: 'Abrir projeto', exact: true }), renamed);
+    await expect(dialog(target).getByText('Projeto local a substituir')).toBeVisible();
+    await expect(dialog(target).getByText('Projeto a importar')).toBeVisible();
+    await expect(dialog(target).getByText('Portable analysis', { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText('Renamed portable analysis', { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText(original.project.id, { exact: true })).toBeVisible();
+    await dialog(target).getByRole('button', { name: 'Cancelar' }).click();
+    await expect(target).toHaveURL(selected);
+    await target.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
+
+    await upload(target, open, renamed);
+    await expect(dialog(target).getByText('Local project to replace')).toBeVisible();
+    await expect(dialog(target).getByText('Incoming project', { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText('Portable analysis', { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText('Renamed portable analysis', { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText(original.project.id, { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText(original.project.updated_at, { exact: true })).toBeVisible();
+    await expect(dialog(target).getByText(incoming.project.updated_at, { exact: true })).toBeVisible();
+    await dialog(target).getByRole('button', { name: 'Import as a Copy' }).click();
+    await expect(target.getByRole('heading', { name: 'Renamed portable analysis (copy)' })).toBeVisible();
+    expect(new URL(target.url()).hash.split('/')[2]).not.toBe(original.project.id);
+    await upload(target, open, renamed);
+    await expect(dialog(target).getByText('Portable analysis', { exact: true })).toBeVisible();
+    await dialog(target).getByRole('button', { name: 'Overwrite Existing Project' }).click();
+    await expect(target.getByRole('heading', { name: 'Renamed portable analysis', exact: true })).toBeVisible();
+    expect(new URL(target.url()).hash.split('/')[2]).toBe(original.project.id);
+    await target.getByRole('link', { name: 'Projects', exact: true }).click();
+    await expect(target.getByRole('link', { name: 'Renamed portable analysis (copy)', exact: true })).toBeVisible();
+    await target.getByRole('link', { name: 'Another selected project', exact: true }).click();
+    await expect(target).toHaveURL(selected);
   } finally { await second.close(); }
 });
 

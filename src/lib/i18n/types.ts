@@ -504,6 +504,12 @@ export interface Messages {
     drop: string;
     duplicate: string;
     duplicateDescription: string;
+    duplicateId: string;
+    duplicateLocal: string;
+    duplicateIncoming: string;
+    duplicateRevision: string;
+    duplicateTargetChanged: string;
+    duplicateTargetRemoved: string;
     overwrite: string;
     importCopy: string;
     helpPurpose: string;

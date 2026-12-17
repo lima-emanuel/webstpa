@@ -18,8 +18,11 @@ export function decodeBytes(value: string): Uint8Array {
 export function listProjects(db: Database): Project[] {
   return db.selectObjects('SELECT * FROM projects ORDER BY updated_at DESC, name') as Project[];
 }
+function readProjectRecord(db: Database, id: string) {
+  return db.selectObject('SELECT * FROM projects WHERE id = ?', [id]) as Project | undefined;
+}
 export function readProject(db: Database, id: string): StpaFile | undefined {
-  const project = db.selectObject('SELECT * FROM projects WHERE id = ?', [id]) as Project | undefined;
+  const project = readProjectRecord(db, id);
   if (!project) return;
   const data = emptyProject(project).tables;
   for (const table of tables) {
@@ -75,6 +78,30 @@ export function insertProject(db: Database, file: StpaFile) {
 
 export function deleteProject(db: Database, id: string) {
   db.exec({ sql: 'DELETE FROM projects WHERE id = ?', bind: [id] });
+}
+
+export type ImportMode = 'new' | 'copy' | { overwrite: Project };
+
+export function writeImportedProject(db: Database, file: StpaFile, mode: ImportMode) {
+  return db.transaction(() => {
+    let project = file.project;
+    if (typeof mode === 'object') {
+      const expected = mode.overwrite;
+      const current = readProjectRecord(db, project.id);
+      if (!current || current.id !== expected.id || current.updated_at !== expected.updated_at ||
+          current.created_at !== expected.created_at || current.name !== expected.name ||
+          current.description !== expected.description) {
+        return { status: 'changed', target: current } as const;
+      }
+      project = {
+        ...project,
+        updated_at: new Date(Math.max(Date.now(), Date.parse(current.updated_at) + 1)).toISOString()
+      };
+      deleteProject(db, current.id);
+    }
+    insertProject(db, { ...file, project });
+    return { status: 'imported', project } as const;
+  });
 }
 
 export function saveProject(db: Database, input: StpaFile, expectedUpdatedAt: string): Project {

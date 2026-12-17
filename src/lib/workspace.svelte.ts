@@ -3,6 +3,7 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { uuidv7 } from 'uuidv7';
 import { WorkspaceConnection, type WorkspaceStatus } from './db/client';
+import type { ImportMode } from './db/repositories/projects';
 import { forgetFileLink, getFileLink, isCanceled, readProjectFile, rememberFileLink, workspaceScope, writeProjectFile, type FileLink } from './domain/file-io';
 import { type Project, type StpaFile } from './domain/stpa-schema';
 import { getMessages, localizeError } from './i18n/catalog';
@@ -10,7 +11,8 @@ import type { Locale } from './i18n/types';
 import type { FileWithHandle } from 'browser-fs-access';
 
 type ProjectInput = { name: string; description: string };
-type Duplicate = { snapshot: StpaFile; handle?: FileSystemFileHandle; fromFile: boolean };
+type IncomingProject = { snapshot: StpaFile; handle?: FileSystemFileHandle; fromFile: boolean };
+type Duplicate = IncomingProject & { target: Project | undefined; targetChanged: boolean };
 const contextKey = Symbol('WebSTPA workspace');
 
 export function projectPath(id: string) {
@@ -57,6 +59,7 @@ export class Workspace {
         void this.drainLaunches();
       } else if (status === 'moved') {
         this.clearSelection();
+        this.duplicate = undefined;
       }
     });
     void this.connection.connect();
@@ -111,6 +114,9 @@ export class Workspace {
         await api.remove(id);
         await forgetFileLink(id).catch(() => undefined);
       });
+      if (this.duplicate?.target?.id === id) {
+        this.duplicate = { ...this.duplicate, target: undefined, targetChanged: true };
+      }
       if (this.current?.project.id === id) {
         this.clearSelection();
         await goto(resolve('/'));
@@ -222,32 +228,47 @@ export class Workspace {
     return this.changeWorkspace(() => this.prepareImport({ snapshot, fromFile: false }));
   }
 
-  private async prepareImport(incoming: Duplicate) {
+  private async prepareImport(incoming: IncomingProject) {
     const existing = await this.connection.run((api) => api.list());
-    if (existing.some((item) => item.id === incoming.snapshot.project.id)) {
-      this.duplicate = incoming;
+    const target = existing.find(({ id }) => id === incoming.snapshot.project.id);
+    if (target) {
+      this.duplicate = { ...incoming, target, targetChanged: false };
       return;
     }
     await this.finishImport(incoming, 'new');
   }
 
   async resolveDuplicate(mode: 'overwrite' | 'copy' | 'cancel') {
+    const duplicate = this.duplicate;
     await this.changeWorkspace(async () => {
-      if (!this.duplicate) return;
-      if (mode !== 'cancel') await this.finishImport(this.duplicate, mode);
+      if (!duplicate || this.duplicate !== duplicate) return;
+      if (mode === 'overwrite') {
+        if (!duplicate.target) return;
+        const result = await this.finishImport(duplicate, { overwrite: duplicate.target });
+        if (result.status === 'changed') {
+          this.duplicate = { ...duplicate, target: result.target, targetChanged: true };
+          return;
+        }
+      } else if (mode === 'copy') {
+        await this.finishImport(duplicate, mode);
+      }
       this.duplicate = undefined;
     });
     await this.drainLaunches();
   }
 
-  private async finishImport({ snapshot, handle, fromFile }: Duplicate, mode: 'new' | 'overwrite' | 'copy') {
-    const record = await this.connection.run(async (api) => {
+  private async finishImport({ snapshot, handle, fromFile }: IncomingProject, mode: ImportMode) {
+    const result = await this.connection.run(async (api) => {
       const imported = await api.importProject(snapshot, mode, this.messages.copySuffix);
+      if (imported.status === 'changed') return imported;
+      const { id, updated_at } = imported.project;
       if (mode !== 'copy' && fromFile) {
-        await rememberFileLink(imported.id, await api.fileLinkGeneration(), { handle, savedRevision: imported.updated_at });
-      } else if (mode === 'overwrite') await forgetFileLink(imported.id).catch(() => undefined);
+        await rememberFileLink(id, await api.fileLinkGeneration(), { handle, savedRevision: updated_at });
+      } else if (typeof mode === 'object') await forgetFileLink(id).catch(() => undefined);
       return imported;
     });
+    if (result.status === 'changed') return result;
+    const record = result.project;
     if (this.current?.project.id === record.id) {
       this.clearSelection();
       await this.select(record.id);
@@ -255,6 +276,7 @@ export class Workspace {
     await this.refresh();
     await goto(projectPath(record.id));
     this.noticeKey = mode === 'copy' ? 'copied' : 'opened';
+    return result;
   }
 }
 

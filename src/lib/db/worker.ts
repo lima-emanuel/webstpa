@@ -5,7 +5,10 @@ import {
 } from '../domain/stpa-schema';
 import { computeMatrix, type MatrixRequest } from '../domain/uca-matrix';
 import { getFileLinkGeneration, initializeDatabase } from './migrations';
-import { deleteProject, insertProject, listProjects, readProject, saveProject, searchRequirements } from './repositories/projects';
+import {
+  deleteProject, insertProject, listProjects, readProject, saveProject, searchRequirements, writeImportedProject,
+  type ImportMode
+} from './repositories/projects';
 import { readBackupProjects, restoreProjects, validateBackupBytes } from './repositories/backup';
 
 const workspace = '/workspace.db';
@@ -56,24 +59,14 @@ const api = {
   },
   save: (snapshot: StpaFile, expectedUpdatedAt: string) => saveProject(db(), snapshot, expectedUpdatedAt),
   remove: (id: string) => deleteProject(db(), id),
-  async importProject(input: unknown, mode: 'new' | 'overwrite' | 'copy', copySuffix = ' (copy)') {
+  async importProject(input: unknown, mode: ImportMode, copySuffix = ' (copy)') {
     const incoming = parseProject(input);
     const file = mode === 'copy' ? await copyProject(incoming) : incoming;
     if (mode === 'copy') {
       const suffix = copySuffix.slice(0, 499);
       file.project.name = file.project.name.slice(0, 500 - suffix.length) + suffix;
     }
-    return db().transaction((connection) => {
-      if (mode === 'overwrite') {
-        const previous = connection.selectValue('SELECT updated_at FROM projects WHERE id = ?', [file.project.id]);
-        if (typeof previous === 'string') {
-          file.project.updated_at = new Date(Math.max(Date.now(), Date.parse(previous) + 1)).toISOString();
-        }
-        deleteProject(connection, file.project.id);
-      }
-      insertProject(connection, file);
-      return file.project;
-    });
+    return writeImportedProject(db(), file, mode);
   },
   search: (id: string, term: string) => searchRequirements(db(), id, term),
   matrix: (id: string, request: MatrixRequest) => computeMatrix(project(id).tables, request),
