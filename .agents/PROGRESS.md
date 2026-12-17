@@ -135,3 +135,9 @@
 - Verified SQLite rejects stale and mismatched confirmations and changes only the displayed project after reconfirmation. Workspace tests also ensure a queued second confirmation cannot accept a target it did not display. The browser regression checks both languages, Cancel, fresh copy ID, and confirmed replacement while another project is selected.
 - npm run check passed without diagnostics; all 95 unit tests passed. The /webstpa production build passed with the existing large-chunk advisory, 71 precache entries, and a byte-identical hash fallback. The bilingual import regression passed in Chromium and Firefox. The full three-browser run is in progress.
 - Next: finish the browser matrix and verify the file-write boundary during lock handoff.
+
+## 2026-12-17 18:05 BRT — Verify the file-write boundary and close F1 and F2
+
+- Updated workspace.svelte.ts so in-place Save checks generation and holds the lease through the file write and link update. Added workspace.test.ts checks for generation mismatch and handoff rejection. Selecting a fresh destination does not hold the lock while the picker is open.
+- The full Chromium, Firefox, and WebKit suite passed before this last lease refinement: 74 passed and four expected native-handle skips. On the final build, Playwright reran the focused handoff, duplicate import, backup, and native-file cases: 11 passed and four expected skips. The new handle-cleanup regression passed in Chromium after a hard reload, with the original file unchanged.
+- Final npm run check: zero errors and warnings; Vitest: 97 passed. The /webstpa build passed with the existing large-chunk advisory and 71 precache entries; index.html and 404.html match. No failing checks or in-scope next steps remain. Local commits only; the input audit and pre-existing QA note are unchanged.

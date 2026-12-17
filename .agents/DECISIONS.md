@@ -183,3 +183,11 @@
 **Decision:** Display the local and incoming names and exact revision timestamps separately, with their shared ID. Retain the displayed local record and compare it with the current row inside the overwrite transaction. If the row changed, return the new target without writing and require a new Overwrite; if it disappeared, keep only Copy and Cancel.
 
 **Rationale:** Reading a fresh revision in the UI alone would leave a gap before the write. Keeping the check with the mutation ensures consent applies to the displayed row, not the selected project or the incoming name.
+
+## 2026-12-17 18:05 BRT — Keep linked saves inside the workspace lease (F1 follow-up)
+
+**Context:** A tab can start to yield before its moved notification clears the selected file link. An in-memory check alone would not cover this interval.
+
+**Decision:** Recheck the current worker generation before an in-place save and keep the write and link update in one tracked operation. Keep the explicit destination picker outside that operation, but only persist the chosen link if the generation still matches.
+
+**Rationale:** A handoff now either rejects the linked write before it starts or waits for it to finish before a second tab can restore. An open Save As picker does not hold up handoff.

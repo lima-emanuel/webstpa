@@ -186,15 +186,27 @@ export class Workspace {
     if (this.writing) throw new Error(this.messages.editPending);
     const generation = this.linkGeneration;
     const request = this.requestId;
+    const existing = as || !generation ? undefined : this.link?.handle;
+    const locale = this.getLocale();
+    const remember = async (link: FileLink) => {
+      await rememberFileLink(current.project.id, generation, link);
+      if (request === this.requestId) this.link = link;
+    };
     this.savingFile = true;
     try {
-      const link = await writeProjectFile(current, as ? undefined : this.link?.handle, this.getLocale());
-      // Persist the link only while this tab still owns the workspace.
-      await this.connection.run(async (api) => {
-        if (!generation || generation !== await api.fileLinkGeneration()) return;
-        await rememberFileLink(current.project.id, generation, link);
-        if (request === this.requestId) this.link = link;
+      // Keep the lease until an in-place write finishes so another tab cannot restore during it.
+      const writtenInPlace = existing && await this.connection.run(async (api) => {
+        if (generation !== await api.fileLinkGeneration()) return false;
+        await remember(await writeProjectFile(current, existing, locale));
+        return true;
       });
+      if (!writtenInPlace) {
+        const link = await writeProjectFile(current, undefined, locale);
+        // The picker need not block handoff, but only the same workspace generation may remember its result.
+        await this.connection.run(async (api) => {
+          if (generation && generation === await api.fileLinkGeneration()) await remember(link);
+        });
+      }
       this.noticeKey = 'saved';
     } finally {
       this.savingFile = false;

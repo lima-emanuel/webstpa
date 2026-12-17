@@ -80,6 +80,27 @@ test('a file save blocks restore, and a rejected backup preserves selection and 
   expect(workspace.restoring).toBe(false);
 });
 
+test('save does not reuse a selected handle when the worker generation no longer matches', async () => {
+  const { workspace, api, file } = await workspaceFixture();
+  workspace.link = { handle: {} as FileSystemFileHandle, savedRevision: file.project.updated_at };
+  api.fileLinkGeneration.mockResolvedValue('different-generation');
+  vi.mocked(writeProjectFile).mockClear();
+  vi.mocked(writeProjectFile).mockResolvedValueOnce({ savedRevision: file.project.updated_at });
+
+  await workspace.save();
+  expect(writeProjectFile).toHaveBeenCalledExactlyOnceWith(file, undefined, 'en');
+});
+
+test('an in-place save cannot start after the workspace starts handing off', async () => {
+  const { workspace, file } = await workspaceFixture();
+  workspace.link = { handle: {} as FileSystemFileHandle, savedRevision: file.project.updated_at };
+  vi.spyOn(workspace.connection, 'run').mockRejectedValueOnce(new Error('This tab does not own the local workspace.'));
+  vi.mocked(writeProjectFile).mockClear();
+
+  await expect(workspace.save()).rejects.toThrow('This tab does not own the local workspace.');
+  expect(writeProjectFile).not.toHaveBeenCalled();
+});
+
 test('localizes workspace notices, worker errors, and rejected operations', async () => {
   let locale: 'pt-BR' | 'en' = 'pt-BR';
   const { file, workspace: fixture } = await workspaceFixture();
