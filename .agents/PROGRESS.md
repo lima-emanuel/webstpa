@@ -88,3 +88,10 @@
 - Added the bilingual guide and search in src/lib/guide, localized controls in src/lib/i18n and content checks in tests/guide.test.ts. Six stages, 46 topics per language.
 - npm run check: clean. Focused guide and i18n suites: 28 passed.
 - Next: mount the guide and collapsible navigation, then verify workflows and responsive behavior.
+
+## 2026-12-17 15:44 BRT — Reader, shell and verification
+
+- Mounted the two guide components from src/routes/+layout.svelte. Updated src/app.css and Icon.svelte for responsive controls, guide sizing, rail and print. Added tests/e2e/guide.spec.ts, extended workspace.spec.ts, updated README.md and saved the plan and QA report.
+- Fixed initial Svelte import suffixes, tooltip binding initialization and missing tooltip role. npm run check: zero errors and warnings. npm run test:unit -- --maxWorkers=2: 88 passed. BASE_PATH=/webstpa npm run build: 71 precache entries, matching index/404, existing large-chunk advisory.
+- Initial standalone browser server was terminated mid-run. Verified the rebuilt site with BASE_PATH=/webstpa npm run test:e2e -- --workers=2 and targeted completion after a process time limit. Checked the combined 66 unique test/browser pairs: 64 passed, two expected native-handle skips. The cached browser runtimes required local library paths and skipping host checks for missing multimedia support.
+- Replayed all three exercises in both languages with Chromium; checked all 92 articles and all nine modules for horizontal overflow. The online dependency audit was blocked by automatic approval review due to metadata disclosure; no dependency changes. No application checks remain failing. No push or deployment.

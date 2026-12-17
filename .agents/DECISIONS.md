@@ -127,3 +127,11 @@
 **Decision:** Use a shared typed outline, related topics and structured bilingual articles. Keep only shell labels in Messages. Search the active edition locally with normalized accents.
 
 **Rationale:** Unlike URLs or raw HTML, stable IDs and text blocks support hash routing, escaped rendering, offline access and structural parity checks without adding manual text to the database worker.
+
+## 2026-12-17 15:44 BRT — Keep the workspace interactive alongside documentation
+
+**Context:** The existing Methodology dialog blocks edits. The user selected a left icon rail and a full-width narrow-screen guide.
+
+**Decision:** Use a sibling sticky aside above 1,050 px and a native modal dialog at smaller widths. Retain the same reader state across both. Use the existing Bits UI tooltip library for the rail and container queries for the workspace. Only the left collapse preference is persisted.
+
+**Rationale:** A desktop overlay would obscure controls. A narrow third column would leave too little room for the graph and tables. The article survives navigation without adding project fields or new hash routes.

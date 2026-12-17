@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
+  import { Tooltip } from 'bits-ui';
+  import UserGuide from '#lib/components/guide/UserGuide.svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { asset, resolve } from '$app/paths';
   import { goto } from '$app/navigation';
@@ -22,6 +24,20 @@
   const m = $derived(i18n.m.shell);
   const languageNames = { en: 'English', 'pt-BR': 'Português (BR)' } as const;
   let panel = $state<'help' | 'about' | 'storage' | 'search'>();
+  const sidebarKey = 'webstpa-sidebar-collapsed';
+  let collapsed = $state(false);
+  let guideOpen = $state(false);
+  let guideTrigger = $state<HTMLButtonElement | null>(null);
+
+  function toggleSidebar() {
+    collapsed = !collapsed;
+    try { localStorage.setItem(sidebarKey, String(collapsed)); } catch { /* Session only. */ }
+  }
+  function closeGuide() {
+    guideOpen = false;
+    void tick().then(() => guideTrigger?.focus({ preventScroll: true }));
+  }
+
   let restore = $state<File>();
   let busy = $state(false);
   let dragging = $state(false);
@@ -42,6 +58,7 @@
   const currentHelp = $derived(help.filter(([step]) => page.route.id?.endsWith(`/${step}`)));
 
   onMount(() => {
+    try { collapsed = localStorage.getItem(sidebarKey) === 'true'; } catch { /* Use expanded navigation. */ }
     const stopLocale = i18n.start();
     const stopTheme = theme.start();
     const stop = workspace.start();
@@ -104,22 +121,59 @@
 <svelte:window onkeydown={keydown} ondragover={dragOver} ondrop={drop}
   ondragleave={(event) => { if (event.relatedTarget === null) dragging = false; }} />
 
-<div class="app-shell">
+{#snippet tooltip(label: string)}
+  <Tooltip.Portal><Tooltip.Content role="tooltip" class="sidebar-tooltip" side="right" sideOffset={10}>{label}</Tooltip.Content></Tooltip.Portal>
+{/snippet}
+
+{#snippet action(icon: string, label: string, handle: () => void, disabled = false)}
+  <Tooltip.Root>
+    <Tooltip.Trigger onclick={handle} {disabled} aria-label={label}>
+      <Icon name={icon} /><span>{label}</span>
+    </Tooltip.Trigger>
+    {@render tooltip(label)}
+  </Tooltip.Root>
+{/snippet}
+
+<div class="app-shell" class:collapsed class:with-guide={guideOpen}>
   <aside class="sidebar" aria-label={m.workspaceNav}>
-    <a href={resolve('/')} class="brand">
-      <span class="brand-icon"><Icon name="brand" size={24} /></span>
-      <span>WebSTPA<small>{i18n.m.meta.brandSubtitle}</small></span>
-    </a>
-    <div class="side-group">
-      <span class="side-label">{m.workspace}</span>
-      <a href={resolve('/')} class:active={page.route.id === '/'} aria-current={page.route.id === '/' ? 'page' : undefined}><Icon name="workspace" />{m.projects}</a>
-      <button onclick={open} disabled={workspace.status !== 'ready' || workspace.restoring}><Icon name="folder" />{m.openProject}</button>
-      <button onclick={() => { panel = 'storage'; restore = undefined; }} disabled={workspace.status !== 'ready'}><Icon name="disk" />{m.backup}</button>
+    <div class="sidebar-head">
+      <a href={resolve('/')} class="brand" aria-label="WebSTPA">
+        <span class="brand-icon"><Icon name="brand" size={24} /></span>
+        <span>WebSTPA<small>{i18n.m.meta.brandSubtitle}</small></span>
+      </a>
+      <button class="icon-button sidebar-toggle" aria-expanded={!collapsed} aria-controls="sidebar-items"
+        aria-label={collapsed ? m.expandSidebar : m.collapseSidebar} title={collapsed ? m.expandSidebar : m.collapseSidebar}
+        onclick={toggleSidebar}><Icon name="panel" /></button>
     </div>
-    <div class="side-group">
-      <span class="side-label">{m.resources}</span>
-      <button onclick={() => panel = 'help'}><Icon name="book" />{m.methodology}</button>
-      <button onclick={() => panel = 'about'}><Icon name="help" />{m.about}</button>
+    <div id="sidebar-items">
+      <Tooltip.Provider disabled={!collapsed} delayDuration={200} ignoreNonKeyboardFocus>
+        <div class="side-group">
+          <span class="side-label">{m.workspace}</span>
+          <Tooltip.Root>
+            <Tooltip.Trigger>
+              {#snippet child({ props })}
+                <a {...props} href={resolve('/')} class:active={page.route.id === '/'} aria-label={m.projects}
+                  aria-current={page.route.id === '/' ? 'page' : undefined}><Icon name="workspace" /><span>{m.projects}</span></a>
+              {/snippet}
+            </Tooltip.Trigger>
+            {@render tooltip(m.projects)}
+          </Tooltip.Root>
+          {@render action('folder', m.openProject, open, workspace.status !== 'ready' || workspace.restoring)}
+          {@render action('disk', m.backup, () => { panel = 'storage'; restore = undefined; }, workspace.status !== 'ready')}
+        </div>
+        <div class="side-group">
+          <span class="side-label">{m.resources}</span>
+          <Tooltip.Root>
+            <Tooltip.Trigger bind:ref={guideTrigger} aria-label={m.guide} aria-expanded={guideOpen}
+              class={guideOpen ? 'active' : ''} onclick={() => guideOpen = !guideOpen}>
+              <Icon name="book" /><span>{m.guide}</span>
+            </Tooltip.Trigger>
+            {@render tooltip(m.guide)}
+          </Tooltip.Root>
+          {@render action('file', m.methodology, () => panel = 'help')}
+          {@render action('help', m.about, () => panel = 'about')}
+        </div>
+      </Tooltip.Provider>
     </div>
     <div class="side-footer"><Icon name="shield" size={17} /><span>{m.privacy}</span></div>
   </aside>
@@ -192,6 +246,7 @@
       {/if}
     </main>
   </div>
+  <UserGuide open={guideOpen} close={closeGuide} />
 </div>
 
 {#if dragging}<div class="drop-screen"><Icon name="upload" size={40} /><strong>{m.drop}</strong></div>{/if}

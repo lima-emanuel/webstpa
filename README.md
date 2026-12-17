@@ -4,6 +4,7 @@ WebSTPA is a local-first web app for **System-Theoretic Process Analysis (STPA)*
 
 ## Use the workspace
 
+- **Read the User Guide:** Open **Resources → User Guide** for step-by-step instructions, worked examples, and troubleshooting. Search or browse **Contents** while working. The guide follows the selected language and works offline. Collapse the left sidebar to keep only the icons. On narrow screens, close the full-width guide to return to your work; reopen it to resume reading.
 - **Choose your language and theme:** Use the top-right controls to switch between **English** and **Português (BR)** or between light and dark. Initially, WebSTPA uses Brazilian Portuguese when your browser is set to Portuguese and English otherwise. It follows your system appearance until you choose a theme and remembers both selections in this browser. Switching languages does not translate text already saved in a project.
 - **Create or open a project:** From Projects, create a project, open or drop a `.stpa` file, or load one of the four bundled examples.
 - **Analyze:** Work through the four STPA steps, inspect traceability, map STRIDE data flows, and record business requirements and resource trade-offs.
@@ -39,6 +40,10 @@ BASE_PATH=/webstpa npm run test:e2e
 ```
 
 CI runs all three browsers on Ubuntu. Playwright serves `build/`; rebuild after changing the app. For a root deployment, omit `BASE_PATH` from both commands. To preview the subpath build manually, run `BASE_PATH=/webstpa npm run preview`.
+
+### Maintain the User Guide
+
+When a workflow changes, update both editions in `src/lib/guide/en.ts` and `pt-br.ts` using the labels shown in the app. Add topics to the shared outline in `types.ts` and related links in `catalog.ts`. Keep the same IDs in both languages. Test the procedures against a fresh project or a copy of the example, including the expected result and any destructive steps. Run the checks above to verify structure, search, localization, and browser behavior.
 
 ## Deploy
 

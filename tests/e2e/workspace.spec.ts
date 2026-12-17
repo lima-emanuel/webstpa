@@ -178,6 +178,10 @@ test('loads examples, edits STPA, STRIDE and conflicts, and exports all reports 
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'New Project' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'User Guide', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
+  await expect(page.getByText('Para que serve o WebSTPA?')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
   await page.getByRole('button', { name: /Small Satellite System/ }).click();
   await expect(page.getByRole('heading', { name: 'Small Satellite System', exact: true })).toBeVisible();
   await addLoss(page, 'Offline loss entry.');
@@ -586,6 +590,11 @@ test.describe('browser preference defaults', () => {
     await expect(page.getByRole('heading', { name: 'Armazenamento local indisponível' })).toBeVisible();
     await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
     await expect(page.getByRole('heading', { name: 'Local storage unavailable' })).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await page.getByRole('button', { name: 'User Guide', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search the guide' }).fill('Editing is disabled');
+    await page.getByRole('button', { name: /Editing is disabled/ }).click();
+    await expect(page.getByText(/Do not clear site data/)).toBeVisible();
     await page.getByRole('button', { name: 'Dark theme' }).click();
     await expect(root).toHaveAttribute('data-theme', 'light');
     expect(errors).toEqual([]);
@@ -663,6 +672,8 @@ test('exports a light STPA diagram to PDF and print from the Portuguese dark the
   await ready(page);
   await page.getByRole('combobox', { name: 'Language' }).selectOption('pt-BR');
   await page.getByRole('button', { name: 'Tema escuro' }).click();
+  await page.getByRole('button', { name: 'Guia do usuário', exact: true }).click();
+  await expect(page.locator('.user-guide')).toBeVisible();
   // This example has no attachments: any image in its PDF is the captured graph.
   await page.getByRole('button', { name: /Sistema de pouso de drone/ }).click();
   await expect(page.getByRole('heading', { name: 'Drone Landing System', exact: true })).toBeVisible();
@@ -684,6 +695,7 @@ test('exports a light STPA diagram to PDF and print from the Portuguese dark the
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect(graph).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.user-guide')).toBeHidden();
   const diagram = page.getByRole('img', { name: 'Diagrama da estrutura de controle' });
   await expect(diagram).toBeVisible();
   await expect.poll(() => diagram.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1200);

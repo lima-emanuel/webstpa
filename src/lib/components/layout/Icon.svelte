@@ -6,6 +6,8 @@
   {#if name === 'brand'}<path d="M6 6h12l-6 12L6 6Z"/><circle cx="6" cy="6" r="2.4" fill="currentColor"/><circle cx="18" cy="6" r="2.4" fill="currentColor"/><circle cx="12" cy="18" r="2.4" fill="currentColor"/>
   {:else if name === 'workspace'}<rect x="3" y="4" width="7" height="7" rx="1.4"/><rect x="14" y="4" width="7" height="7" rx="1.4"/><rect x="3" y="15" width="7" height="6" rx="1.4"/><rect x="14" y="15" width="7" height="6" rx="1.4"/>
   {:else if name === 'folder'}<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/>
+  {:else if name === 'list'}<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>
+  {:else if name === 'panel'}<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/>
   {:else if name === 'book'}<path d="M12 6v15m0-15c-2-2-6-3-9-2v15c3-1 7 0 9 2 2-2 6-3 9-2V4c-3-1-7 0-9 2Z"/>
   {:else if name === 'help'}<circle cx="12" cy="12" r="9"/><path d="M9.1 9.1a3 3 0 0 1 5.8 1c0 1.9-2.9 2.3-2.9 4m0 3h.01"/>
   {:else if name === 'plus'}<path d="M12 5v14M5 12h14"/>
