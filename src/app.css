@@ -289,7 +289,7 @@ legend { padding: 0 .28rem; font-weight: 650; font-size: .9rem; }
 .example-tag { color: var(--muted); font-size: .81rem; margin-top: .15rem; }
 .example-action { display: flex; gap: .45rem; align-items: center; margin-top: auto; padding-top: .25rem; color: var(--teal-dark); font-size: .85rem; font-weight: 650; }
 .project-title { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-.project-title h1 { overflow-wrap: anywhere; }
+.project-title > div { min-width: 0; overflow-wrap: anywhere; }
 .project-nav { display: flex; gap: .35rem; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: .42rem; margin-bottom: 1.5rem; }
 .project-nav a { padding: .63rem .72rem; border-radius: 5px; color: var(--nav-ink); font-weight: 610; font-size: .87rem; text-decoration: none; }
 .project-nav a:hover { background: var(--nav-hover); }
@@ -360,7 +360,7 @@ legend { padding: 0 .28rem; font-weight: 650; font-size: .9rem; }
   .collapsed #sidebar-items { display: contents; }
   .collapsed .side-group :is(a, button) { padding: .45rem; }
 }
-@container (min-width: 731px) {
+@container (width > 730px) {
   .banner-copy { max-width: 56%; }
 }
 @container (max-width: 860px) {
@@ -370,7 +370,6 @@ legend { padding: 0 .28rem; font-weight: 650; font-size: .9rem; }
 @container (max-width: 730px) {
   .main-content, .topbar { padding-inline: 1rem; }
   .project-title, .records li { flex-wrap: wrap; }
-  .project-title > div, .project-title p { min-width: 0; overflow-wrap: anywhere; }
   .topbar { min-height: 52px; flex-wrap: wrap; gap: .55rem; }
   .topbar-right { max-width: 100%; }
   .status-set { gap: .3rem; }

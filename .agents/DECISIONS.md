@@ -143,3 +143,11 @@
 **Decision:** Track mounted workspace modals in the shared Modal component. Defer the narrow guide until the last one closes and skip desktop guide autofocus while one is active. Disable scroll anchoring inside the reader.
 
 **Rationale:** A z-index change cannot coordinate two focus traps. Keeping the reader state mounted preserves the topic without touching drafts. WebKit otherwise adjusts the saved offset during the transient layout before the media query changes.
+
+## 2026-12-17 17:11 BRT — Size project text and banner copy by available space
+
+**Context:** A long unbroken description pushed the status behind the guide, and the banner had no sizing rule between 730 and 731 CSS pixels.
+
+**Decision:** Allow the project title flex child to shrink and wrap at all widths. Constrain banner copy above 730 px, exactly complementing the rule that hides the diagram.
+
+**Rationale:** This keeps project text readable without truncation and covers fractional widths without changing the sidebar geometry.

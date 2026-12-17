@@ -102,3 +102,9 @@
 - Updated src/lib/components/layout/Modal.svelte and src/lib/components/guide/UserGuide.svelte to coordinate focus, dialog mounting and scrolling. A WebKit trace showed a 240 px offset changing to 359 px during reflow; verified the anchoring fix with a browser probe.
 - npm run check: clean. BASE_PATH=/webstpa npm run build passed. The focused draft test passed in Chromium, Firefox and WebKit using cached browsers and approved loopback access. No outstanding failures.
 - Next: fix and test project header and banner bounds in both languages.
+
+## 2026-12-17 17:11 BRT — Size project text and banner copy by available space
+
+- Fixed QA issues 2–3 in src/app.css. Added English and Brazilian Portuguese element-bound checks to tests/e2e/guide.spec.ts for the dashboard at 1,344–1,346 and 1,440 px and long project text with the save indicator at 1,440 px.
+- npm run check and the /webstpa build passed. All six focused production browser cases passed across Chromium, Firefox and WebKit. No outstanding failures.
+- Next: update both manuals and verify warning order and exact labels.

@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { getMessages, locales } from '../../src/lib/i18n/catalog';
 import { test } from './fixtures';
 
 const guide = (page: Page) => page.locator('.user-guide');
@@ -103,6 +104,37 @@ test('guide waits for a project draft across the dialog breakpoint', async ({ pa
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
+
+for (const locale of locales) {
+  test(`dashboard copy and project status fit between both sidebars in ${locale}`, async ({ page }) => {
+    await openGuide(page);
+    const m = getMessages(locale);
+    await page.getByRole('combobox', { name: 'Language' }).selectOption(locale);
+    const create = page.getByRole('button', { name: m.dashboard.newProject });
+    await expect(create).toBeVisible();
+    for (const width of [1344, 1345, 1346, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const diagram = await page.locator('.banner-diagram').boundingBox();
+      const container = await page.locator('.app-content').evaluate(node => node.getBoundingClientRect().width);
+      expect(Boolean(diagram), `diagram at ${width}px`).toBe(container > 730);
+      if (diagram) {
+        const right = await page.locator('.banner-copy p').evaluate(node => node.getBoundingClientRect().right);
+        expect(right, `banner at ${width}px`).toBeLessThanOrEqual(diagram.x);
+      }
+    }
+
+    await create.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(m.dashboard.projectName).fill('B'.repeat(40));
+    await dialog.getByLabel(m.common.description).fill('A'.repeat(80));
+    await dialog.getByRole('button', { name: m.dashboard.createProject }).click();
+    const status = page.getByText(m.projectNav.saved, { exact: true });
+    await expect(status).toBeVisible();
+    const mainRight = await page.getByRole('main').evaluate(node => node.getBoundingClientRect().right);
+    expect(await status.evaluate(node => node.getBoundingClientRect().right)).toBeLessThanOrEqual(mainRight);
+    expect(await page.locator('.project-title').evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
+  });
+}
 
 test('guide follows language changes, searches localized text and leaves narrow layouts intact', async ({ page, context }) => {
   await openGuide(page);
