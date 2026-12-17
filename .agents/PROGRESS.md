@@ -95,3 +95,10 @@
 - Fixed initial Svelte import suffixes, tooltip binding initialization and missing tooltip role. npm run check: zero errors and warnings. npm run test:unit -- --maxWorkers=2: 88 passed. BASE_PATH=/webstpa npm run build: 71 precache entries, matching index/404, existing large-chunk advisory.
 - Initial standalone browser server was terminated mid-run. Verified the rebuilt site with BASE_PATH=/webstpa npm run test:e2e -- --workers=2 and targeted completion after a process time limit. Checked the combined 66 unique test/browser pairs: 64 passed, two expected native-handle skips. The cached browser runtimes required local library paths and skipping host checks for missing multimedia support.
 - Replayed all three exercises in both languages with Chromium; checked all 92 articles and all nine modules for horizontal overflow. The online dependency audit was blocked by automatic approval review due to metadata disclosure; no dependency changes. No application checks remain failing. No push or deployment.
+
+## 2026-12-17 17:09 BRT — Give workspace dialogs priority over the narrow guide
+
+- Reproduced QA issue 1 on the baseline production build in tests/e2e/guide.spec.ts: the project name became inactive at 1,050 px. Added checks for continued typing, saving, pointer dismissal, separate Escape actions, focus return and article position.
+- Updated src/lib/components/layout/Modal.svelte and src/lib/components/guide/UserGuide.svelte to coordinate focus, dialog mounting and scrolling. A WebKit trace showed a 240 px offset changing to 359 px during reflow; verified the anchoring fix with a browser probe.
+- npm run check: clean. BASE_PATH=/webstpa npm run build passed. The focused draft test passed in Chromium, Firefox and WebKit using cached browsers and approved loopback access. No outstanding failures.
+- Next: fix and test project header and banner bounds in both languages.

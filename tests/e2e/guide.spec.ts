@@ -62,6 +62,48 @@ test('guide shares the desktop with an editable project, retains its place and d
   await expect(page.getByText('Resources', { exact: true })).toBeVisible();
 });
 
+test('guide waits for a project draft across the dialog breakpoint', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openGuide(page);
+  const panel = guide(page);
+  await panel.getByRole('button', { name: /prevent loss of cooling flow/ }).click();
+  const article = panel.getByRole('region', { name: /prevent loss of cooling flow/ });
+  await article.evaluate(node => node.scrollTop = 240);
+  const name = page.getByLabel('Project name', { exact: true });
+  const trigger = page.getByRole('button', { name: 'User Guide', exact: true });
+  await page.getByRole('button', { name: 'New Project' }).click();
+  await name.fill('Cooling');
+  await page.setViewportSize({ width: 1050, height: 720 });
+  await expect(page.locator('aside.user-guide')).toHaveCount(0);
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue('Cooling');
+  await name.press('End');
+  await name.pressSequentially(' loop');
+  await page.getByRole('button', { name: 'Create Project' }).click();
+  await expect(page.getByRole('dialog', { name: 'User Guide' })).toBeVisible();
+  await expect.poll(() => article.evaluate(node => node.scrollTop)).toBe(240);
+  await panel.getByRole('button', { name: 'Close user guide' }).click();
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Cooling loop' })).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByRole('link', { name: 'Projects', exact: true }).click();
+  await trigger.click();
+  await expect(article).toBeVisible();
+  await page.getByRole('button', { name: 'New Project' }).click();
+  await name.fill('Cancel this draft');
+  await page.setViewportSize({ width: 1050, height: 720 });
+  await expect(panel).toHaveCount(0);
+  await expect(name).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(name).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'User Guide' })).toBeVisible();
+  await expect.poll(() => article.evaluate(node => node.scrollTop)).toBe(240);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
 test('guide follows language changes, searches localized text and leaves narrow layouts intact', async ({ page, context }) => {
   await openGuide(page);
   const panel = guide(page);

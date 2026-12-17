@@ -5,6 +5,7 @@
   import type { Topic } from '#lib/guide/types.js';
   import { useI18n } from '#lib/i18n/index.svelte.js';
   import Icon from '../layout/Icon.svelte';
+  import { hasOpenModal } from '../layout/Modal.svelte';
   import GuideArticle from './GuideArticle.svelte';
 
   let { open, close }: { open: boolean; close: () => void } = $props();
@@ -34,7 +35,7 @@
   }
 
   function focusGuide(node: HTMLElement) {
-    node.querySelector('button')?.focus({ preventScroll: true });
+    if (!hasOpenModal()) node.querySelector('button')?.focus({ preventScroll: true });
   }
 
   function showDialog(node: HTMLDialogElement) {
@@ -112,14 +113,14 @@
 {/snippet}
 
 {#if open}
-  {#if narrow.current}
-    <dialog class="user-guide no-print" aria-labelledby="guide-title" use:showDialog oncancel={close}>
-      {@render pane()}
-    </dialog>
-  {:else}
+  {#if !narrow.current}
     <aside class="user-guide no-print" aria-labelledby="guide-title" use:focusGuide>
       {@render pane()}
     </aside>
+  {:else if !hasOpenModal()}
+    <dialog class="user-guide no-print" aria-labelledby="guide-title" use:showDialog oncancel={close}>
+      {@render pane()}
+    </dialog>
   {/if}
 {/if}
 
@@ -141,7 +142,7 @@
   label { position: relative; min-width: 0; flex: 1; color: var(--muted); }
   label :global(svg) { position: absolute; top: 50%; left: .55rem; transform: translateY(-50%); }
   label input[type=search] { padding: .35rem .45rem .35rem 1.85rem; font-size: .85rem; min-height: 2.2rem; color: var(--ink); }
-  .guide-scroll { overflow: auto; overscroll-behavior: contain; padding: 1.35rem; outline-offset: -3px; }
+  .guide-scroll { overflow: auto; overflow-anchor: none; overscroll-behavior: contain; padding: 1.35rem; outline-offset: -3px; }
   .chapter { font-size: .78rem; color: var(--teal-dark); font-weight: 700; text-transform: uppercase; letter-spacing: .075em; margin-bottom: .45rem; }
   details { border-bottom: 1px solid var(--line); padding-bottom: .35rem; }
   summary { cursor: pointer; font-weight: 660; padding: .7rem 0; }

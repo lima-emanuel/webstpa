@@ -1,6 +1,14 @@
+<script module lang="ts">
+  let activeModals = $state(0);
+
+  export function hasOpenModal() {
+    return activeModals > 0;
+  }
+</script>
+
 <script lang="ts">
   import { useI18n } from '#lib/i18n/index.svelte.js';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { Dialog } from 'bits-ui';
   import Icon from './Icon.svelte';
 
@@ -8,6 +16,11 @@
   let { title, close, children, wide = false, drawer = false }: {
     title: string; close: () => void; children: Snippet; wide?: boolean; drawer?: boolean;
   } = $props();
+
+  onMount(() => {
+    activeModals++;
+    return () => { activeModals--; };
+  });
 </script>
 
 <Dialog.Root bind:open={() => true, (open) => { if (!open) close(); }}>

@@ -135,3 +135,11 @@
 **Decision:** Use a sibling sticky aside above 1,050 px and a native modal dialog at smaller widths. Retain the same reader state across both. Use the existing Bits UI tooltip library for the rail and container queries for the workspace. Only the left collapse preference is persisted.
 
 **Rationale:** A desktop overlay would obscure controls. A narrow third column would leave too little room for the graph and tables. The article survives navigation without adding project fields or new hash routes.
+
+## 2026-12-17 17:09 BRT — Give workspace dialogs priority over the narrow guide
+
+**Context:** Resizing could put the native guide on top of a Bits UI editor while the editor still owned pointer events and Escape.
+
+**Decision:** Track mounted workspace modals in the shared Modal component. Defer the narrow guide until the last one closes and skip desktop guide autofocus while one is active. Disable scroll anchoring inside the reader.
+
+**Rationale:** A z-index change cannot coordinate two focus traps. Keeping the reader state mounted preserves the topic without touching drafts. WebKit otherwise adjusts the saved offset during the transient layout before the media query changes.
