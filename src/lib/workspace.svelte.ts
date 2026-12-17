@@ -21,7 +21,7 @@ export class Workspace {
   status = $state<WorkspaceStatus>('starting');
   private storageFailure = $state.raw<string | Error>('');
   private failure = $state.raw<unknown>('');
-  private noticeKey = $state<'saved' | 'copied' | 'opened' | 'restored'>();
+  private noticeKey = $state<'saved' | 'copied' | 'opened' | 'restored' | 'restoredWithCleanupFailure'>();
   list = $state.raw<Project[]>([]);
   current = $state.raw<StpaFile>();
   link = $state.raw<FileLink>();
@@ -32,6 +32,7 @@ export class Workspace {
   connection!: WorkspaceConnection;
   private editQueue = Promise.resolve();
   private requestId = 0;
+  private linkGeneration?: string;
   private launches: FileWithHandle[] = [];
   private processingLaunches = false;
 
@@ -55,9 +56,7 @@ export class Workspace {
         this.run(() => this.refresh());
         void this.drainLaunches();
       } else if (status === 'moved') {
-        this.requestId++;
-        this.current = undefined;
-        this.link = undefined;
+        this.clearSelection();
       }
     });
     void this.connection.connect();
@@ -78,11 +77,13 @@ export class Workspace {
 
   async select(id: string) {
     if (this.current?.project.id === id) return;
-    const request = ++this.requestId;
-    this.current = undefined;
-    this.link = undefined;
-    const [snapshot, link] = await Promise.all([this.connection.run((api) => api.get(id)), getFileLink(id)]);
+    this.clearSelection();
+    const request = this.requestId;
+    const [snapshot, generation] = await this.connection.run((api) =>
+      Promise.all([api.get(id), api.fileLinkGeneration()]));
+    const link = snapshot ? await getFileLink(id, generation) : undefined;
     if (request !== this.requestId) return;
+    this.linkGeneration = generation;
     this.current = snapshot;
     this.link = link;
   }
@@ -91,6 +92,7 @@ export class Workspace {
     this.requestId++;
     this.current = undefined;
     this.link = undefined;
+    this.linkGeneration = undefined;
   }
 
   create(input: ProjectInput) {
@@ -107,7 +109,7 @@ export class Workspace {
     return this.changeWorkspace(async () => {
       await this.connection.run(async (api) => {
         await api.remove(id);
-        await forgetFileLink(id);
+        await forgetFileLink(id).catch(() => undefined);
       });
       if (this.current?.project.id === id) {
         this.clearSelection();
@@ -151,19 +153,19 @@ export class Workspace {
     this.restoring = true;
     try {
       await this.enqueue(async () => {
-        await this.connection.run(async (api) => {
+        const cleanupFailed = await this.connection.run(async (api) => {
           const previous = await api.list();
-          await api.restore(bytes);
-          const restored = await api.list();
-          // A backup replaces even projects whose ID and revision have not changed.
-          const replaced = new Set([...previous, ...restored].map(({ id }) => id));
-          await Promise.all([...replaced].map((id) => forgetFileLink(id)));
+          const restored = await api.restore(bytes);
           this.clearSelection();
           this.duplicate = undefined;
           this.list = restored;
+          // The committed generation invalidates old links independently of cleanup.
+          const replaced = new Set([...previous, ...restored].map(({ id }) => id));
+          const cleanup = await Promise.allSettled([...replaced].map((id) => forgetFileLink(id)));
+          return cleanup.some(({ status }) => status === 'rejected');
         });
         await goto(resolve('/'));
-        this.noticeKey = 'restored';
+        this.noticeKey = cleanupFailed ? 'restoredWithCleanupFailure' : 'restored';
       });
     } finally {
       this.restoring = false;
@@ -176,12 +178,17 @@ export class Workspace {
     if (!current || this.savingFile || this.status !== 'ready') return;
     if (this.restoring) throw new Error(this.messages.restorePending);
     if (this.writing) throw new Error(this.messages.editPending);
+    const generation = this.linkGeneration;
+    const request = this.requestId;
     this.savingFile = true;
     try {
       const link = await writeProjectFile(current, as ? undefined : this.link?.handle, this.getLocale());
       // Persist the link only while this tab still owns the workspace.
-      await this.connection.run(() => rememberFileLink(current.project.id, link));
-      if (this.current?.project.id === current.project.id) this.link = link;
+      await this.connection.run(async (api) => {
+        if (!generation || generation !== await api.fileLinkGeneration()) return;
+        await rememberFileLink(current.project.id, generation, link);
+        if (request === this.requestId) this.link = link;
+      });
       this.noticeKey = 'saved';
     } finally {
       this.savingFile = false;
@@ -236,8 +243,9 @@ export class Workspace {
   private async finishImport({ snapshot, handle, fromFile }: Duplicate, mode: 'new' | 'overwrite' | 'copy') {
     const record = await this.connection.run(async (api) => {
       const imported = await api.importProject(snapshot, mode, this.messages.copySuffix);
-      if (mode !== 'copy' && fromFile) await rememberFileLink(imported.id, { handle, savedRevision: imported.updated_at });
-      else if (mode === 'overwrite') await forgetFileLink(imported.id);
+      if (mode !== 'copy' && fromFile) {
+        await rememberFileLink(imported.id, await api.fileLinkGeneration(), { handle, savedRevision: imported.updated_at });
+      } else if (mode === 'overwrite') await forgetFileLink(imported.id).catch(() => undefined);
       return imported;
     });
     if (this.current?.project.id === record.id) {

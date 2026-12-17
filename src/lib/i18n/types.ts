@@ -478,6 +478,7 @@ export interface Messages {
     privacy: string;
     search: string;
     fileStatus: string;
+    unlinkedFileStatus: string;
     notSaved: string;
     fileUpToDate: string;
     saveAs: string;
@@ -566,6 +567,7 @@ export interface Messages {
     copied: string;
     opened: string;
     restored: string;
+    restoredWithCleanupFailure: string;
     projectFile: string;
     backupFile: string;
     backupFilename: string;

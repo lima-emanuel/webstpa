@@ -167,3 +167,11 @@
 **Decision:** Download the public [OSV npm dataset](https://google.github.io/osv.dev/data/#per-ecosystem-downloads) with approved access and match it locally instead of uploading the dependency tree. Keep this change limited to assessment. [pdfmake 0.3.16](https://github.com/bpampuch/pdfmake/blob/0.3.16/package.json) uses [pdfkit 0.21.x](https://github.com/foliojs/pdfkit/blob/v0.21.0/package.json), which drops both dependencies from that path.
 
 **Rationale:** No locked version matched the scan, but the deprecations merit a separate migration. The [0.3 migration guide](https://pdfmake.github.io/docs/0.3/migration-from-0.1/) rules out a drop-in bump. Update the types and src/lib/reports/download-pdf.ts together: register the bundled fonts with addVirtualFileSystem and await the download promise instead of passing a callback. Retain lazy imports, then check the new lockfile, precache sizes, offline reports, attachment images and light PDF/print captures on all three engines.
+
+## 2026-12-17 17:55 BRT — Bind portable file links to the live SQLite generation (F1)
+
+**Context:** A restore can replace a project under the same ID and revision, and IndexedDB cleanup can fail independently.
+
+**Decision:** Initialize a deployment-local file-link generation with migration 002 and rotate it in the same transaction that replaces the projects. Require the generation on IndexedDB reads, including revision-only records. Ignore pre-migration links rather than trusting associations that cannot be verified. Continue accepting schema-validated version 1 backups and never restore a generation from backup metadata.
+
+**Rationale:** A successful commit revokes the old association, including across reload and failed cleanup, whereas a failed restore leaves both the generation and its links intact. Best-effort IndexedDB deletion remains useful for housekeeping but no longer gates safe file selection.

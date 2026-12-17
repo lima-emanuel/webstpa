@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import init, { type Database, type Sqlite3Static } from '@sqlite.org/sqlite-wasm';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { uuidv7 } from 'uuidv7';
-import { initializeDatabase } from '../src/lib/db/migrations';
-import { backupLimit, restoreProjects, validateBackupBytes } from '../src/lib/db/repositories/backup';
+import { databaseVersion, getFileLinkGeneration, initializeDatabase } from '../src/lib/db/migrations';
+import initial from '../src/lib/db/migrations/001_initial.sql?raw';
+import { backupLimit, readBackupProjects, restoreProjects, validateBackupBytes } from '../src/lib/db/repositories/backup';
 import { deleteProject, insertProject, readProject, saveProject, searchRequirements } from '../src/lib/db/repositories/projects';
 import { remove } from '../src/lib/domain/edits';
 import { parseProject, requirementTables, rowKey, tables, type RecordRow, type Table } from '../src/lib/domain/stpa-schema';
@@ -16,10 +17,13 @@ beforeEach(() => { db = new sqlite.oo1.DB(':memory:'); initializeDatabase(db); }
 afterEach(() => db.close());
 
 test('applies migration once and seeds seven fixed resources', () => {
-  expect(db.selectValue('pragma user_version')).toBe(1);
+  expect(db.selectValue('pragma user_version')).toBe(databaseVersion);
   expect(db.selectValue('pragma foreign_keys')).toBe(1);
   expect(db.selectValue('select count(*) from performance_resources')).toBe(7);
+  const generation = getFileLinkGeneration(db);
+  expect(generation).toMatch(/^[a-f0-9]{32}$/);
   initializeDatabase(db);
+  expect(getFileLinkGeneration(db)).toBe(generation);
   expect(db.selectValue('select count(*) from performance_resources')).toBe(7);
   db.exec('pragma user_version = 999');
   expect(() => initializeDatabase(db)).toThrow(/unsupported/);
@@ -141,17 +145,55 @@ test.each([
   const incoming = sampleRequirements();
   db.transaction(() => insertProject(db, active.file));
   const original = readProject(db, active.file.project.id);
+  const generation = getFileLinkGeneration(db);
   const source = new sqlite.oo1.DB(':memory:');
   try {
     initializeDatabase(source);
     source.transaction(() => insertProject(source, incoming.file));
     source.exec(invalid);
-    expect(() => restoreProjects(db, source)).toThrow(message);
+    expect(() => readBackupProjects(db, source)).toThrow(message);
+    expect(getFileLinkGeneration(db)).toBe(generation);
     expect(readProject(db, active.file.project.id)).toMatchObject({ project: original!.project, tables: original!.tables });
     expect(readProject(db, incoming.file.project.id)).toBeUndefined();
   } finally {
     source.close();
   }
+});
+
+test.each([1, 2])('restores version %i backups with a fresh local link generation', (version) => {
+  const { file } = sampleProject();
+  insertProject(db, file);
+  const generation = getFileLinkGeneration(db);
+  const source = new sqlite.oo1.DB(':memory:');
+  try {
+    source.exec(`${initial}; PRAGMA user_version = 1;`);
+    insertProject(source, file);
+    if (version === 2) {
+      initializeDatabase(source);
+      expect(getFileLinkGeneration(source)).toMatch(/^[a-f0-9]{32}$/);
+    }
+    const imported = readBackupProjects(db, source);
+    expect(restoreProjects(db, imported)).toEqual([file.project]);
+    const restoredGeneration = getFileLinkGeneration(db);
+    expect(restoredGeneration).toMatch(/^[a-f0-9]{32}$/);
+    expect(restoredGeneration).not.toBe(generation);
+    if (version === 2) expect(restoredGeneration).not.toBe(getFileLinkGeneration(source));
+  } finally {
+    source.close();
+  }
+});
+
+test('rolls back both projects and link generation if replacement cannot commit', () => {
+  const { file } = sampleProject();
+  insertProject(db, file);
+  const generation = getFileLinkGeneration(db);
+  db.exec(`CREATE TRIGGER block_generation BEFORE UPDATE ON workspace_file_links
+    BEGIN SELECT RAISE(ABORT, 'Cannot update generation'); END`);
+  const incoming = sampleProject().file;
+  expect(() => restoreProjects(db, [incoming])).toThrow(/Cannot update generation/);
+  expect(readProject(db, file.project.id)?.project).toEqual(file.project);
+  expect(readProject(db, incoming.project.id)).toBeUndefined();
+  expect(getFileLinkGeneration(db)).toBe(generation);
 });
 
 test.each(['insulin-pump-smartphone', 'small-satellite-system', 'drone-landing-system', 'medical-ventilator'])(

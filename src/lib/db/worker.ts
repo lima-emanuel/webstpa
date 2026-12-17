@@ -4,9 +4,9 @@ import {
   copyProject, emptyProject, parseProject, projectSchema, type Project, type StpaFile
 } from '../domain/stpa-schema';
 import { computeMatrix, type MatrixRequest } from '../domain/uca-matrix';
-import { initializeDatabase } from './migrations';
+import { getFileLinkGeneration, initializeDatabase } from './migrations';
 import { deleteProject, insertProject, listProjects, readProject, saveProject, searchRequirements } from './repositories/projects';
-import { restoreProjects, validateBackupBytes } from './repositories/backup';
+import { readBackupProjects, restoreProjects, validateBackupBytes } from './repositories/backup';
 
 const workspace = '/workspace.db';
 const staging = '/restore.db';
@@ -48,6 +48,7 @@ const api = {
   },
   list: () => listProjects(db()),
   get: (id: string) => readProject(db(), id),
+  fileLinkGeneration: () => getFileLinkGeneration(db()),
   create(input: Project) {
     const record = projectSchema.parse(input);
     db().transaction((connection) => insertProject(connection, emptyProject(record)));
@@ -84,14 +85,16 @@ const api = {
     const active = db();
     validateBackupBytes(bytes);
     let imported: Database | undefined;
+    let projects: StpaFile[];
     try {
       await pool.importDb(staging, bytes);
       imported = new sqlite.oo1.DB(staging, 'r', 'opfs-sahpool');
-      restoreProjects(active, imported);
+      projects = readBackupProjects(active, imported);
     } finally {
       imported?.close();
       pool.unlink(staging);
     }
+    return restoreProjects(active, projects);
   }
 };
 export type WorkerApi = typeof api;

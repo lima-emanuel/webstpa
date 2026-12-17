@@ -16,16 +16,19 @@ export const workspaceScope = () => new URL('.', new URL(asset('icon-192.png'), 
 const key = (id: string) => `webstpa-file:${workspaceScope()}:${id}`;
 export const isCanceled = (error: unknown) => error instanceof Error && error.name === 'AbortError';
 
-export async function getFileLink(id: string) {
-  return get<FileLink>(key(id)).catch(() => undefined);
+export async function getFileLink(id: string, generation: string | undefined) {
+  if (!generation) return;
+  const link = await get<FileLink & { generation?: string }>(key(id)).catch(() => undefined);
+  return link?.generation === generation ? link : undefined;
 }
-export async function rememberFileLink(id: string, link: FileLink) {
-  await set(key(id), link).catch(async () => {
-    await set(key(id), { savedRevision: link.savedRevision }).catch(() => undefined);
+export async function rememberFileLink(id: string, generation: string | undefined, link: FileLink) {
+  if (!generation) return;
+  await set(key(id), { ...link, generation }).catch(async () => {
+    await set(key(id), { savedRevision: link.savedRevision, generation }).catch(() => undefined);
   });
 }
 export async function forgetFileLink(id: string) {
-  await del(key(id)).catch(() => undefined);
+  await del(key(id));
 }
 export const chooseProjectFile = (locale: Locale = 'en') =>
   fileOpen({ ...projectOptions, description: getMessages(locale).workspace.projectFile });

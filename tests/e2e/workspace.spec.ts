@@ -255,6 +255,56 @@ test('reuses an IndexedDB-linked file handle after reload in Chromium', async ({
   expect(json.tables.losses[0].description).toBe('Updated the linked file.');
 });
 
+test('restore requires a fresh file destination even if link cleanup fails', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Chromium supports native File System Access file handles.');
+  await context.addInitScript(() => {
+    const getHandle = async (name: string) => (await navigator.storage.getDirectory()).getFileHandle(name, { create: true });
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      configurable: true,
+      value: ({ suggestedName }: { suggestedName: string }) => getHandle(suggestedName.endsWith('.sqlite')
+        ? 'checkpoint.sqlite' : sessionStorage.getItem('testProjectDestination') ?? 'original.stpa')
+    });
+    Object.defineProperty(window, 'showOpenFilePicker', {
+      configurable: true,
+      value: async () => [await getHandle('checkpoint.sqlite')]
+    });
+  });
+  const readSavedFile = (filename: string) => page.evaluate(async (name) => {
+    const root = await navigator.storage.getDirectory();
+    return (await (await root.getFileHandle(name)).getFile()).text();
+  }, filename);
+
+  await ready(page);
+  await create(page, 'Relink after restore');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('File up to date')).toBeVisible();
+  const original = await readSavedFile('original.stpa');
+  await page.getByRole('button', { name: 'Workspace backup', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Download SQLite Backup' }).click();
+  await expect.poll(() => page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    const backup = await root.getFileHandle('checkpoint.sqlite', { create: true });
+    return (await backup.getFile()).size;
+  })).toBeGreaterThan(100);
+  await dialog(page).getByRole('button', { name: 'Choose Backup' }).click();
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.delete = () => { throw new DOMException('Test cleanup failure', 'InvalidStateError'); };
+  });
+  await dialog(page).getByRole('button', { name: 'Replace Workspace' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Some old file links could not be removed' })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('link', { name: 'Relink after restore', exact: true }).click();
+  await expect(page.getByText('Not saved to file')).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem('testProjectDestination', 'replacement.stpa'));
+  await addLoss(page, 'Save to the newly chosen destination.');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('File up to date')).toBeVisible();
+  expect(await readSavedFile('original.stpa')).toBe(original);
+  expect(JSON.parse(await readSavedFile('replacement.stpa')).tables.losses[0].description)
+    .toBe('Save to the newly chosen destination.');
+});
+
 test('models a controller, marks a contradictory context, and adopts a linked scenario', async ({ page }) => {
   await ready(page);
   await create(page, 'Traceable control analysis');

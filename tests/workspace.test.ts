@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { forgetFileLink, writeProjectFile } from '../src/lib/domain/file-io';
+import { forgetFileLink, getFileLink, writeProjectFile } from '../src/lib/domain/file-io';
 import { Workspace } from '../src/lib/workspace.svelte';
 import { sampleProject } from './test-data';
 
@@ -8,31 +8,34 @@ vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock(import('../src/lib/domain/file-io'), async (importOriginal) => ({
   ...await importOriginal(),
   forgetFileLink: vi.fn().mockResolvedValue(undefined),
+  getFileLink: vi.fn(),
   writeProjectFile: vi.fn(),
   rememberFileLink: vi.fn().mockResolvedValue(undefined)
 }));
 
-function workspaceFixture() {
+async function workspaceFixture() {
   const workspace = new Workspace();
   const { file } = sampleProject();
   const api = {
     save: vi.fn().mockResolvedValue(file.project),
     list: vi.fn().mockResolvedValue([file.project]),
-    restore: vi.fn().mockResolvedValue(undefined)
+    restore: vi.fn().mockResolvedValue([file.project]),
+    get: vi.fn().mockResolvedValue(file),
+    fileLinkGeneration: vi.fn().mockResolvedValue('test-generation')
   };
   workspace.status = 'ready';
-  workspace.current = file;
   workspace.list = [file.project];
-  workspace.link = { savedRevision: file.project.updated_at };
   workspace.connection = {
     run: async (operation: (remote: typeof api) => Promise<unknown>) => operation(api)
   } as unknown as typeof workspace.connection;
   vi.mocked(forgetFileLink).mockClear();
+  vi.mocked(getFileLink).mockResolvedValueOnce({ savedRevision: file.project.updated_at });
+  await workspace.select(file.project.id);
   return { workspace, api, file };
 }
 
 test('runs restore after pending edits and prevents new writes while restoring', async () => {
-  const { workspace, api, file } = workspaceFixture();
+  const { workspace, api, file } = await workspaceFixture();
   const edit = Promise.withResolvers<typeof file.project>();
   api.save.mockReturnValueOnce(edit.promise);
   const save = workspace.edit((snapshot) => { snapshot.project.name = 'Pending edit'; });
@@ -43,7 +46,8 @@ test('runs restore after pending edits and prevents new writes while restoring',
 
   const replaced = sampleProject().file.project;
   const added = sampleProject().file.project;
-  api.list.mockResolvedValueOnce([file.project, replaced]).mockResolvedValueOnce([file.project, added]);
+  api.list.mockResolvedValueOnce([file.project, replaced]);
+  api.restore.mockResolvedValueOnce([file.project, added]);
   edit.resolve(file.project);
   await Promise.all([save, restore]);
   expect(api.restore).toHaveBeenCalledOnce();
@@ -57,7 +61,7 @@ test('runs restore after pending edits and prevents new writes while restoring',
 });
 
 test('a file save blocks restore, and a rejected backup preserves selection and file links', async () => {
-  const { workspace, api, file } = workspaceFixture();
+  const { workspace, api, file } = await workspaceFixture();
   const saved = Promise.withResolvers<{ savedRevision: string }>();
   vi.mocked(writeProjectFile).mockReturnValueOnce(saved.promise);
   const pending = workspace.save();
@@ -76,11 +80,11 @@ test('a file save blocks restore, and a rejected backup preserves selection and 
 
 test('localizes workspace notices, worker errors, and rejected operations', async () => {
   let locale: 'pt-BR' | 'en' = 'pt-BR';
-  const { file, workspace: fixture } = workspaceFixture();
+  const { file, workspace: fixture } = await workspaceFixture();
   const workspace = new Workspace(() => locale);
   workspace.status = 'ready';
-  workspace.current = file;
   workspace.connection = fixture.connection;
+  await workspace.select(file.project.id);
   vi.mocked(writeProjectFile).mockResolvedValueOnce({ savedRevision: file.project.updated_at });
 
   await workspace.save();

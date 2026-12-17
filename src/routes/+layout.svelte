@@ -186,7 +186,7 @@
             <button class="icon-button" type="button" aria-label={m.search} title={m.search} onclick={() => panel = 'search'}>
               <Icon name="search" size={18} />
             </button>
-            <span class="pill" class:attention={workspace.dirty} title={m.fileStatus}>{workspace.dirty ? m.notSaved : m.fileUpToDate}</span>
+            <span class="pill" class:attention={workspace.dirty} title={workspace.link ? m.fileStatus : m.unlinkedFileStatus}>{workspace.dirty ? m.notSaved : m.fileUpToDate}</span>
             <button class="secondary compact" disabled={workspace.savingFile || workspace.writing || workspace.restoring} onclick={() => workspace.run(() => workspace.save())}>
               <Icon name="download" size={15} /> {i18n.m.common.save}
             </button>
