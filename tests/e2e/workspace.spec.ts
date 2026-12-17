@@ -166,15 +166,17 @@ test('loads examples, edits STPA, STRIDE and conflicts, and exports all reports 
     if (offline && browserName === 'webkit' && error.message === offlineVersionError) return;
     errors.push(error.message);
   });
+
+  const controllerState = () => page.evaluate(() => navigator.serviceWorker.controller?.state);
   await ready(page);
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then((registration) =>
-    Boolean(registration?.active)))).toBe(true);
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  // Workbox claims the first page; reloading online could leave SQLite starting when we disconnect.
+  await expect.poll(controllerState).toBe('activated');
   await context.setOffline(true);
   offline = true;
   await page.reload();
+  await expect.poll(controllerState).toBe('activated');
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New Project' })).toBeVisible();
 
   await page.getByRole('button', { name: /Small Satellite System/ }).click();
   await expect(page.getByRole('heading', { name: 'Small Satellite System', exact: true })).toBeVisible();
