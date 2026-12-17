@@ -29,13 +29,29 @@ test('the guide orders every project module and both editions use the same compl
       expect(blocks.length).toBeGreaterThan(0);
       expect(blocks.map(block => typeof block === 'string' ? 'text' : Object.keys(block)[0]))
         .toEqual(manuals.en.articles[id].blocks.map(block => typeof block === 'string' ? 'text' : Object.keys(block)[0]));
-      for (const block of blocks) {
+      for (const [index, block] of blocks.entries()) {
         const lines = typeof block === 'string' ? [block] : Object.values(block).flat(2);
+        const source = manuals.en.articles[id].blocks[index];
+        if (typeof source !== 'string') expect(lines).toHaveLength(Object.values(source).flat(2).length);
         expect(lines.length).toBeGreaterThan(0);
         for (const line of lines) expect(line.trim()).not.toMatch(/^(?:TODO|TBD|)$/i);
       }
     }
   }
+});
+
+test.each(locales)('guide warns before replacement and names the actual controls in %s', locale => {
+  const { save, reports, business, rescope } = manuals[locale].articles;
+  const m = getMessages(locale);
+  const restore = save.blocks.findIndex(block => typeof block !== 'string' && 'steps' in block);
+  expect(save.blocks[restore - 1]).toEqual({ warning: expect.stringContaining('128 MiB') });
+  expect(save.blocks[restore]).toEqual({ steps: expect.arrayContaining([
+    expect.stringContaining(m.shell.chooseBackup), expect.stringContaining(m.shell.replace)
+  ]) });
+  const attachments = reports.blocks.findIndex(block => typeof block === 'string' && block.includes(m.reports.attachments));
+  expect(reports.blocks[attachments - 1]).toEqual({ warning: expect.stringContaining(m.reports.removeAttachment) });
+  expect(business.blocks).toContainEqual(expect.stringContaining(m.common.performance));
+  expect(rescope.blocks).toContainEqual(expect.stringContaining(m.step3.rescope('NH-1')));
 });
 
 test('search matches localized headings, instructions, warnings and tables without accents or case', () => {

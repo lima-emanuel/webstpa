@@ -108,3 +108,9 @@
 - Fixed QA issues 2–3 in src/app.css. Added English and Brazilian Portuguese element-bound checks to tests/e2e/guide.spec.ts for the dashboard at 1,344–1,346 and 1,440 px and long project text with the save indicator at 1,440 px.
 - npm run check and the /webstpa build passed. All six focused production browser cases passed across Chromium, Firefox and WebKit. No outstanding failures.
 - Next: update both manuals and verify warning order and exact labels.
+
+## 2026-12-17 17:12 BRT — Warn before replacing a workspace or attachment
+
+- Fixed QA issues 4–5 in src/lib/guide/en.ts and pt-br.ts. Compared instructions with the restore handler, SQLite validation, attachment editor and localized fields. Added warning-order, control-label and item-count checks in tests/guide.test.ts.
+- npm run check: 0 errors, 0 warnings. npm run test:unit -- --maxWorkers=2: 90 passed. BASE_PATH=/webstpa npm run build passed with the existing large-chunk advisory, 71 precache entries and identical index.html and 404.html. No outstanding failures.
+- Next: finish the full production Playwright run and document the separate lockfile scan and PDF migration assessment.

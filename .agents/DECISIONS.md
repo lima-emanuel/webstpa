@@ -151,3 +151,11 @@
 **Decision:** Allow the project title flex child to shrink and wrap at all widths. Constrain banner copy above 730 px, exactly complementing the rule that hides the diagram.
 
 **Rationale:** This keeps project text readable without truncation and covers fractional widths without changing the sidebar geometry.
+
+## 2026-12-17 17:12 BRT — Warn before replacing a workspace or attachment
+
+**Context:** A SQLite export can exceed the restore limit. Restoring replaces all projects, and selecting a file for an occupied attachment slot replaces the image immediately.
+
+**Decision:** Put a warning before each procedure in both languages. Describe how to check the downloaded backup, preserve the source and confirm the intended file. Match Business and Step 3 editor labels, using NH-1 as an example rather than a fixed mark.
+
+**Rationale:** Readers need to know what to preserve before acting. The guide can explain the existing limits without changing file handling, data or UI behavior.
