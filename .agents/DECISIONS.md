@@ -159,3 +159,11 @@
 **Decision:** Put a warning before each procedure in both languages. Describe how to check the downloaded backup, preserve the source and confirm the intended file. Match Business and Step 3 editor labels, using NH-1 as an example rather than a fixed mark.
 
 **Rationale:** Readers need to know what to preserve before acting. The guide can explain the existing limits without changing file handling, data or UI behavior.
+
+## 2026-12-17 17:18 BRT — Verify the production build and assess the PDF dependency path
+
+**Context:** The QA report could not verify the entire lockfile. The installed pdfmake 0.2.23 pulls deprecated crypto-js 4.2.0 and jpeg-exif 1.1.4 through @foliojs-fork/pdfkit 0.15.3.
+
+**Decision:** Download the public [OSV npm dataset](https://google.github.io/osv.dev/data/#per-ecosystem-downloads) with approved access and match it locally instead of uploading the dependency tree. Keep this change limited to assessment. [pdfmake 0.3.16](https://github.com/bpampuch/pdfmake/blob/0.3.16/package.json) uses [pdfkit 0.21.x](https://github.com/foliojs/pdfkit/blob/v0.21.0/package.json), which drops both dependencies from that path.
+
+**Rationale:** No locked version matched the scan, but the deprecations merit a separate migration. The [0.3 migration guide](https://pdfmake.github.io/docs/0.3/migration-from-0.1/) rules out a drop-in bump. Update the types and src/lib/reports/download-pdf.ts together: register the bundled fonts with addVirtualFileSystem and await the download promise instead of passing a callback. Retain lazy imports, then check the new lockfile, precache sizes, offline reports, attachment images and light PDF/print captures on all three engines.
